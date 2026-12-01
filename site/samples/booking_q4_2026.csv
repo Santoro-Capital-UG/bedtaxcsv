@@ -1,0 +1,5 @@
+Book number,Property,Guest name,Check-in,Check-out,Room nights,Price,Cleaning fee,Other fees,City tax,Status
+4419283710,Coastal Pine Retreat,Liam Gallagher,2026-11-01,2026-11-04,3,780.00,120.00,0.00,0.00,ok
+4420192831,Coastal Pine Retreat,Sofia Rossi,2026-12-07,2026-12-10,3,0.00,0.00,0.00,0.00,cancelled_by_guest
+4431829044,Coastal Pine Retreat,Keiko Tanaka,2026-12-23,2026-12-27,4,1160.00,120.00,0.00,0.00,ok
+4439901122,Coastal Pine Retreat,Mateo Silva,2026-12-30,2027-01-02,3,640.00,90.00,0.00,0.00,ok

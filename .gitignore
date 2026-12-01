@@ -1,0 +1,17 @@
+# Operating System
+.DS_Store
+Thumbs.db
+
+# Cryptographic secrets & keys (never commit)
+*.pem
+*.key
+*.hex
+*.env
+keys/
+
+# Logs & temp files
+*.log
+tmp/
+dist/
+.idea/
+.vscode/

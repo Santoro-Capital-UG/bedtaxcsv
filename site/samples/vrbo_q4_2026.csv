@@ -1,0 +1,6 @@
+Reservation ID,Property Name,Guest Name,Check-in,Check-out,Nights,Rental Revenue,Cleaning Fee,Pet Fee,Lodging Tax Collected,Status
+HA-882410,Coastal Pine Retreat,Trevor Caldwell,10/23/2026,10/27/2026,4,"$1,180.00",$160.00,$85.00,$149.63,Booked
+HA-891004,Coastal Pine Retreat,Claire Beaumont,11/06/2026,11/09/2026,3,$0.00,$0.00,$0.00,$0.00,Cancelled
+HA-904218,Coastal Pine Retreat,Jordan Alvarez,12/19/2026,12/23/2026,4,"$1,320.00",$160.00,$0.00,$155.40,Booked
+HA-904218,Coastal Pine Retreat,Jordan Alvarez,12/19/2026,12/23/2026,4,-$180.00,$0.00,$0.00,-$18.90,Refund
+HA-915502,Coastal Pine Retreat,Nadia Kowalski,12/29/2026,01/03/2027,5,"$1,375.00",$160.00,$75.00,$169.05,Booked

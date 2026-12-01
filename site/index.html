@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
+  <meta name="description" content="Zero-upload Occupancy Tax (TOT / HOT) CSV reconciler for Airbnb, Vrbo, Booking.com and Direct bookings. Night-by-night cross-month proration, 30-night exemption, facilitator deductions, audit-ready PDF & live-formula Excel export — 100% locally in your browser.">
+  <title>BedTaxCSV — Zero-Upload Occupancy Tax (TOT/HOT) CSV Reconciler</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to workspace</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+          <rect x="2" y="2" width="28" height="28" rx="7" fill="currentColor" opacity="0.14"/>
+          <rect x="2.75" y="2.75" width="26.5" height="26.5" rx="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M8 21v-7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2V21M8 17.5h16M11 11.5v-2a1.5 1.5 0 0 1 1.5-1.5h7A1.5 1.5 0 0 1 21 9.5v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12.5 23.5h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <span class="brand-name">BedTaxCSV</span>
+          <span class="brand-sub">TOT / HOT Reconciler</span>
+        </div>
+      </div>
+
+      <div class="topbar-badges">
+        <span class="trust-pill" title="Enforced by Content-Security-Policy: connect-src 'none'. Your booking CSVs never leave your device.">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M8 1.5 2.5 3.8v4.1c0 3.3 2.3 5.7 5.5 6.6 3.2-.9 5.5-3.3 5.5-6.6V3.8L8 1.5Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="m5.6 8.1 1.6 1.6 3.4-3.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Zero-Upload · Local Only
+        </span>
+
+        <button type="button" id="btn-pro-status" class="pro-pill" aria-haspopup="dialog">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="pro-status-label">Free Mode · Unlock Pro</span>
+        </button>
+
+        <button type="button" id="btn-theme-toggle" class="icon-btn" aria-label="Toggle light or dark theme" title="Switch light / dark mode">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+            <circle cx="10" cy="10" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M10 2.2v1.6M10 16.2v1.6M2.2 10h1.6M16.2 10h1.6M4.5 4.5l1.1 1.1M14.4 14.4l1.1 1.1M15.5 4.5l-1.1 1.1M5.6 14.4l-1.1 1.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-copy">
+        <p class="eyebrow">Airbnb + Vrbo + Booking.com + Direct CSVs → Municipal TOT / HOT Filing</p>
+        <h1 id="hero-heading">Reconcile multi-platform occupancy tax in 60 seconds — without uploading guest data.</h1>
+        <p class="hero-lead">
+          Automatically splits cross-month reservations (like Dec 28 – Jan 4) night-by-night with exact integer-cent math,
+          applies 30-night exemptions &amp; marketplace facilitator deductions so you never pay tax twice, and exports an audit-ready PDF + live-formula Excel workbook.
+        </p>
+
+        <div class="demo-bar" role="group" aria-label="One-click demo CSV loaders">
+          <button type="button" id="btn-demo-all" class="btn btn-primary">
+            Load Full Q4 2026 Multi-OTA Demo (3 CSVs)
+          </button>
+          <button type="button" id="btn-demo-airbnb" class="btn btn-subtle">+ Airbnb CSV</button>
+          <button type="button" id="btn-demo-vrbo" class="btn btn-subtle">+ Vrbo CSV</button>
+          <button type="button" id="btn-demo-booking" class="btn btn-subtle">+ Booking.com CSV</button>
+        </div>
+      </div>
+
+      <aside class="hero-trust-card" aria-label="Privacy and accuracy guarantees">
+        <h2>Why hosts switch from spreadsheets</h2>
+        <ul class="check-list">
+          <li><strong>100% Zero-Upload CSP:</strong> Enforced <code>connect-src 'none'</code> — zero servers, zero tracking, works offline.</li>
+          <li><strong>Zero-Penny Cent Math:</strong> BigInt Hamilton night-by-night proration guarantees <code>Dec + Jan === Full Stay</code>.</li>
+          <li><strong>True 30-Night Check:</strong> Evaluates full stay length <em>before</em> splitting months so 34-night cross-month stays stay exempt.</li>
+          <li><strong>10-Second Column Mapper:</strong> Resilient to Airbnb/Vrbo/Booking.com header renames &amp; direct PMS exports.</li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="workspace-grid" aria-label="CSV Upload and Municipality Rule Configuration">
+      <!-- STEP 1: CSV UPLOAD -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <span class="step-badge">Step 1</span>
+            <h2>Import Booking CSV Exports</h2>
+          </div>
+          <button type="button" id="btn-clear-files" class="btn btn-ghost btn-sm" hidden>Clear All</button>
+        </div>
+
+        <label class="dropzone" id="dropzone" for="csv-file-input">
+          <input id="csv-file-input" type="file" accept=".csv,.txt,text/csv" multiple>
+          <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+            <path d="M12 16V4m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="dropzone-title">Drop Airbnb, Vrbo, Booking.com or Direct CSV files here</span>
+          <span class="dropzone-sub">or click to browse · Multiple files supported · Processed locally in RAM</span>
+        </label>
+
+        <div id="file-list" class="file-list" aria-live="polite">
+          <p class="empty-hint">No CSV files loaded yet. Drop your exports above or click <strong>Load Full Q4 2026 Multi-OTA Demo</strong> to inspect a live reconciliation.</p>
+        </div>
+      </div>
+
+      <!-- STEP 2: 4-RULE MUNICIPALITY CONFIGURATOR -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <span class="step-badge">Step 2</span>
+            <h2>Municipality / County Tax Rules</h2>
+          </div>
+          <div class="profile-actions">
+            <button type="button" id="btn-export-profile" class="btn btn-ghost btn-sm" title="Export rules as JSON">Export JSON</button>
+            <label class="btn btn-ghost btn-sm file-btn-label" title="Import saved JSON profile">
+              Import JSON
+              <input id="profile-file-input" type="file" accept=".json,application/json">
+            </label>
+          </div>
+        </div>
+
+        <form id="config-form" class="config-form" novalidate>
+          <div class="field-row">
+            <label class="field">
+              <span>Quick Jurisdiction Preset</span>
+              <select id="preset-select"></select>
+            </label>
+          </div>
+
+          <div class="field-grid-2">
+            <label class="field">
+              <span>Municipality / County Name</span>
+              <input id="cfg-jurisdiction" type="text" placeholder="e.g. Monterey County, CA (TOT)">
+            </label>
+            <label class="field">
+              <span>Property / Unit Label</span>
+              <input id="cfg-property" type="text" placeholder="e.g. Coastal Pine Retreat">
+            </label>
+          </div>
+
+          <div class="field-grid-3">
+            <label class="field">
+              <span>Rule 1: Tax Rate (%)</span>
+              <input id="cfg-rate" type="number" step="0.001" min="0" max="50" value="10.5">
+            </label>
+            <label class="field">
+              <span>Permit / TOT Account #</span>
+              <input id="cfg-account" type="text" placeholder="Optional">
+            </label>
+            <label class="field">
+              <span>Currency</span>
+              <select id="cfg-currency">
+                <option value="USD">USD ($)</option>
+                <option value="CAD">CAD (CA$)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="AUD">AUD (A$)</option>
+              </select>
+            </label>
+          </div>
+
+          <fieldset class="rule-box">
+            <legend>Rule 2 &amp; Rule 3: Fee Taxability &amp; Long-Term Exemption</legend>
+            <div class="toggles-grid">
+              <label class="toggle-item">
+                <input id="cfg-cleaning-taxable" type="checkbox" checked>
+                <span>Cleaning Fee is Taxable</span>
+              </label>
+              <label class="toggle-item">
+                <input id="cfg-pet-taxable" type="checkbox" checked>
+                <span>Pet / Extra Fee is Taxable</span>
+              </label>
+              <label class="toggle-item">
+                <input id="cfg-lt-enabled" type="checkbox" checked>
+                <span>Exempt Stays &ge;</span>
+                <input id="cfg-lt-nights" class="inline-num" type="number" min="1" max="365" value="30" aria-label="Minimum consecutive nights for long-term exemption">
+                <span>nights</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="rule-box">
+            <legend>Rule 4: Marketplace Facilitator Remits Tax Directly (Deduct on Line 3)</legend>
+            <p class="rule-help">Check every platform that already collects &amp; remits occupancy tax to your county on your behalf.</p>
+            <div class="facilitator-grid">
+              <label class="fac-chip"><input id="cfg-fac-airbnb" type="checkbox" checked><span>Airbnb</span></label>
+              <label class="fac-chip"><input id="cfg-fac-vrbo" type="checkbox"><span>Vrbo</span></label>
+              <label class="fac-chip"><input id="cfg-fac-booking" type="checkbox"><span>Booking.com</span></label>
+              <label class="fac-chip"><input id="cfg-fac-direct" type="checkbox"><span>Direct / PMS</span></label>
+            </div>
+          </fieldset>
+
+          <p class="disclaimer-note" role="note">
+            <strong>Notice:</strong> Calculation &amp; reconciliation aid — not official tax advice. Verify rates, fee taxability, and facilitator remittance coverage with your local tax authority before filing.
+          </p>
+        </form>
+      </div>
+    </section>
+
+    <!-- RESULTS SECTION -->
+    <section id="results-section" class="results-section" aria-live="polite">
+      <div class="period-bar card">
+        <div class="period-bar-head">
+          <div>
+            <span class="step-badge">Step 3</span>
+            <h2>Select Filing Period &amp; Audit Worksheet</h2>
+          </div>
+          <div id="period-pills" class="period-pills" role="group" aria-label="Filing period filter"></div>
+        </div>
+      </div>
+
+      <div id="warnings-container" class="warnings-stack" aria-label="Audit and double-taxation alerts"></div>
+
+      <!-- 4-NUMBER MUNICIPAL FILING SUMMARY -->
+      <div class="card filing-card">
+        <div class="filing-card-head">
+          <div>
+            <h2 id="filing-heading">Municipal Filing Summary (4-Number Worksheet)</h2>
+            <p id="filing-sub" class="muted"></p>
+          </div>
+          <div class="export-actions">
+            <button type="button" id="btn-copy-summary" class="btn btn-subtle">Copy 4 Numbers</button>
+            <button type="button" id="btn-export-pdf" class="btn btn-primary">
+              Export Audit PDF <span class="lock-tag" data-pro-tag>PRO</span>
+            </button>
+            <button type="button" id="btn-export-xlsx" class="btn btn-accent">
+              Export Live-Formula .xlsx <span class="lock-tag" data-pro-tag>PRO</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="zero-filing-banner" class="zero-filing-banner" hidden>
+          <strong>Mandatory Zero-Filing Proof Detected:</strong> Your net host tax due is <strong>$0.00</strong> because all short-term revenue was remitted by Marketplace Facilitators. Most counties still require filing a timely $0.00 return — export the PDF worksheet as audit proof.
+        </div>
+
+        <div class="filing-lines" role="table" aria-label="Four-line municipal tax return summary">
+          <div class="filing-line" role="row">
+            <div class="line-label" role="cell">
+              <span class="line-num">Line 1</span>
+              <span>Gross Rental Receipts <small id="meta-line1" class="muted"></small></span>
+            </div>
+            <div id="val-line1" class="line-val mono" role="cell">$0.00</div>
+          </div>
+
+          <div class="filing-line" role="row">
+            <div class="line-label" role="cell">
+              <span class="line-num">Line 2</span>
+              <span>Less: Exempt Receipts <small id="meta-line2" class="muted"></small></span>
+            </div>
+            <div id="val-line2" class="line-val mono neg" role="cell">-$0.00</div>
+          </div>
+
+          <div class="filing-line" role="row">
+            <div class="line-label" role="cell">
+              <span class="line-num">Line 3</span>
+              <span>Less: Marketplace Facilitator-Remitted Receipts <small id="meta-line3" class="muted"></small></span>
+            </div>
+            <div id="val-line3" class="line-val mono neg" role="cell">-$0.00</div>
+          </div>
+
+          <div class="filing-line line-subtotal" role="row">
+            <div class="line-label" role="cell">
+              <span class="line-num">Line 4</span>
+              <span><strong>Net Taxable Rental Receipts</strong> <small class="muted">(Line 1 &minus; Line 2 &minus; Line 3)</small></span>
+            </div>
+            <div id="val-line4" class="line-val mono" role="cell">$0.00</div>
+          </div>
+
+          <div class="filing-line line-taxdue" role="row">
+            <div class="line-label" role="cell">
+              <span class="line-num">DUE</span>
+              <span><strong>Total Occupancy Tax Due to Municipality</strong> <small id="meta-taxdue" class="muted"></small></span>
+            </div>
+            <div id="val-taxdue" class="line-val mono taxdue-val" role="cell">$0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABBED AUDIT BREAKDOWNS -->
+      <div class="card">
+        <div class="tabs" role="tablist" aria-label="Reconciliation detail views">
+          <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="cross-month">
+            Cross-Month Splits <span id="badge-cross" class="count-badge">0</span>
+          </button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-tab="platforms">
+            Platform &amp; Facilitator Breakdown
+          </button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-tab="ledger">
+            Period Ledger <span id="badge-ledger" class="count-badge">0</span>
+          </button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-tab="ignored">
+            Excluded / Payout Rows <span id="badge-ignored" class="count-badge">0</span>
+          </button>
+        </div>
+
+        <div id="panel-cross-month" class="tab-panel" role="tabpanel">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Reservation ID</th>
+                  <th>Platform</th>
+                  <th>Full Stay</th>
+                  <th>Total Nights</th>
+                  <th>Month-by-Month Proration</th>
+                  <th class="num">Orig. Gross</th>
+                  <th>Cent Check</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-cross-month"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="panel-platforms" class="tab-panel" role="tabpanel" hidden>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Platform</th>
+                  <th>Tax Mode</th>
+                  <th class="num">Nights</th>
+                  <th class="num">Gross</th>
+                  <th class="num">Exempt</th>
+                  <th class="num">Facilitator Ded.</th>
+                  <th class="num">Net Taxable</th>
+                  <th class="num">Tax Due</th>
+                  <th class="num">CSV Tax Collected</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-platforms"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="panel-ledger" class="tab-panel" role="tabpanel" hidden>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Period</th>
+                  <th>Platform</th>
+                  <th>Reservation ID</th>
+                  <th>Guest</th>
+                  <th>Stay Dates</th>
+                  <th class="num">Nights</th>
+                  <th class="num">Gross</th>
+                  <th class="num">Exempt</th>
+                  <th class="num">Facilitator</th>
+                  <th class="num">Net Taxable</th>
+                  <th class="num">Tax Due</th>
+                  <th>Audit Flags</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-ledger"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="panel-ignored" class="tab-panel" role="tabpanel" hidden>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>File &amp; Row</th>
+                  <th>Platform</th>
+                  <th>Reference</th>
+                  <th>Exclusion Reason</th>
+                  <th class="num">Raw Amount</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-ignored"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p><strong>BedTaxCSV</strong> — Zero-Upload Occupancy Tax Reconciliation Utility. Runs 100% client-side with enforced <code>connect-src 'none'</code>.</p>
+      <p><a href="airbnb-vrbo-cross-month-occupancy-tax-split.html">Cross-Month Dec/Jan Tax Split Guide</a> · <a href="https://github.com/Santoro-Capital-UG/bedtaxcsv" target="_blank" rel="noopener noreferrer">GitHub Open Source</a></p>
+      <p class="muted">Calculation &amp; reconciliation aid — not official tax advice. Not affiliated with Airbnb, Vrbo, or Booking.com.</p>
+    </footer>
+  </main>
+
+  <!-- PRO UNLOCK DIALOG (<dialog closedby="any"> + Safari backdrop click fallback) -->
+  <dialog id="pro-dialog" class="modal" closedby="any" aria-labelledby="pro-dialog-title">
+    <div class="modal-inner">
+      <div class="modal-head">
+        <h2 id="pro-dialog-title">Unlock Audit-Ready PDF &amp; Live-Formula Excel Exports</h2>
+        <button type="button" class="icon-btn" data-close-dialog="pro-dialog" aria-label="Close modal">&times;</button>
+      </div>
+
+      <p class="muted">
+        Multi-CSV reconciliation, cross-month conflict detection, and double-tax checks are <strong>100% free forever</strong>.
+        Upgrade to export municipal-ready PDF worksheets &amp; live-formula <code>.xlsx</code> workbooks offline.
+      </p>
+
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div class="price-tag">$15 <span>one-time</span></div>
+          <h3>Quarterly / Annual Filing Pass</h3>
+          <p>Ideal for deadline filing without a recurring subscription. Includes PDF &amp; live-formula <code>.xlsx</code> exports.</p>
+          <a class="btn btn-primary btn-block" href="https://santorocapital.gumroad.com/l/bedtaxcsv-pass" target="_blank" rel="noopener noreferrer" data-plan-cta="pass">Get Filing Pass via Gumroad</a>
+        </div>
+
+        <div class="price-card featured">
+          <div class="price-tag">$9 <span>/ month</span></div>
+          <h3>Host Monthly (Up to 5 Units)</h3>
+          <p>Monthly filings, saved county rule profiles, unlimited Audit PDF &amp; live-formula <code>.xlsx</code> workbooks.</p>
+          <a class="btn btn-accent btn-block" href="https://santorocapital.gumroad.com/l/bedtaxcsv-monthly" target="_blank" rel="noopener noreferrer" data-plan-cta="monthly">Subscribe via Gumroad</a>
+        </div>
+      </div>
+
+      <p id="checkout-note" class="checkout-note" hidden></p>
+
+      <form id="license-form" class="license-form" novalidate>
+        <label class="field">
+          <span>Already have a Pro License Key? Verify offline via Ed25519</span>
+          <textarea id="license-key-input" rows="3" placeholder="Paste BTXPRO-... license key here" spellcheck="false" autocomplete="off"></textarea>
+        </label>
+        <div id="license-feedback" class="license-feedback" aria-live="polite"></div>
+        <div class="modal-actions">
+          <button type="button" id="btn-remove-license" class="btn btn-ghost" hidden>Deactivate Key</button>
+          <button type="submit" class="btn btn-primary">Verify &amp; Unlock Offline</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 10-SECOND INTERACTIVE COLUMN MAPPER DIALOG -->
+  <dialog id="mapper-dialog" class="modal modal-wide" closedby="any" aria-labelledby="mapper-dialog-title">
+    <div class="modal-inner">
+      <div class="modal-head">
+        <div>
+          <h2 id="mapper-dialog-title">10-Second CSV Column Mapper</h2>
+          <p id="mapper-file-label" class="muted"></p>
+        </div>
+        <button type="button" class="icon-btn" data-close-dialog="mapper-dialog" aria-label="Close mapper">&times;</button>
+      </div>
+
+      <form id="mapper-form" class="mapper-form" novalidate>
+        <div class="field-grid-2">
+          <label class="field">
+            <span>Platform / Channel</span>
+            <select id="map-platform">
+              <option value="airbnb">Airbnb</option>
+              <option value="vrbo">Vrbo</option>
+              <option value="booking">Booking.com</option>
+              <option value="direct">Direct / PMS</option>
+            </select>
+          </label>
+          <div class="mapper-tip">
+            <strong>Required:</strong> Check-In Date, Check-Out Date, and Accommodation / Gross Amount. Optional columns unlock fee &amp; tax variance checks.
+          </div>
+        </div>
+
+        <div id="mapper-fields-grid" class="mapper-fields-grid"></div>
+
+        <div class="mapper-preview">
+          <h3>First Rows Preview</h3>
+          <div class="table-wrap">
+            <table class="data-table compact" id="mapper-preview-table"></table>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-dialog="mapper-dialog">Cancel</button>
+          <button type="submit" class="btn btn-primary">Apply Column Mapping</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
+  <meta name="description" content="How short-term rental hosts split cross-month reservations (Dec 28 - Jan 4) across calendar quarters for municipal TOT / HOT occupancy tax filings with zero penny drift.">
+  <link rel="canonical" href="https://santoro-capital-ug.github.io/bedtaxcsv/airbnb-vrbo-cross-month-occupancy-tax-split.html">
+  <title>How to Split Cross-Month Stays (Dec 28 – Jan 4) for Occupancy Tax (TOT/HOT) | BedTaxCSV</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#article-content">Skip to content</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <a href="index.html" style="display:flex;align-items:center;gap:0.75rem;text-decoration:none;color:inherit;">
+          <svg class="brand-icon" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+            <rect x="2" y="2" width="28" height="28" rx="7" fill="currentColor" opacity="0.14"/>
+            <rect x="2.75" y="2.75" width="26.5" height="26.5" rx="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M8 21v-7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2V21M8 17.5h16M11 11.5v-2a1.5 1.5 0 0 1 1.5-1.5h7A1.5 1.5 0 0 1 21 9.5v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12.5 23.5h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <span class="brand-name">BedTaxCSV</span>
+            <span class="brand-sub">TOT / HOT Reconciler</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="topbar-badges">
+        <span class="trust-pill" title="Enforced by Content-Security-Policy: connect-src 'none'. 100% browser-local.">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M8 1.5 2.5 3.8v4.1c0 3.3 2.3 5.7 5.5 6.6 3.2-.9 5.5-3.3 5.5-6.6V3.8L8 1.5Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="m5.6 8.1 1.6 1.6 3.4-3.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Zero-Upload · Local Only
+        </span>
+        <a href="index.html" class="btn btn-primary btn-sm">Launch Tool</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="article-content" class="container" style="max-width:880px;padding-top:2rem;padding-bottom:4rem;">
+    <nav aria-label="Breadcrumbs" style="margin-bottom:1.5rem;font-size:0.875rem;">
+      <a href="index.html" style="color:var(--accent-color, #2563eb);text-decoration:none;">Home</a>
+      <span aria-hidden="true" style="margin:0 0.5rem;color:var(--text-muted, #64748b);">/</span>
+      <span>Guides</span>
+      <span aria-hidden="true" style="margin:0 0.5rem;color:var(--text-muted, #64748b);">/</span>
+      <span aria-current="page">Cross-Month Occupancy Tax Split</span>
+    </nav>
+
+    <article>
+      <header style="margin-bottom:2.5rem;">
+        <p class="eyebrow" style="color:var(--accent-color, #2563eb);font-weight:700;text-transform:uppercase;font-size:0.8rem;letter-spacing:0.05em;margin-bottom:0.5rem;">
+          Filing Guide · TOT / HOT Compliance
+        </p>
+        <h1 style="font-size:2.25rem;line-height:1.2;margin-bottom:1rem;">
+          How to Split Cross-Month Stays (Dec 28 – Jan 4) for Municipal Occupancy Tax
+        </h1>
+        <p style="font-size:1.15rem;color:var(--text-muted, #64748b);line-height:1.6;">
+          Why short-term rental platforms export one lump sum, why cities demand calendar-month allocation, and how to allocate revenue night-by-night with zero penny rounding errors.
+        </p>
+      </header>
+
+      <section style="margin-bottom:2.5rem;">
+        <h2>The December / January New Year’s Eve Dilemma</h2>
+        <p>
+          Every January, short-term rental hosts face an acute compliance headache: the holiday guest who booked
+          from <strong>December 28 to January 4</strong> (7 nights).
+        </p>
+        <p>
+          When you download your CSV payout or transaction report from <strong>Airbnb</strong>, <strong>Vrbo</strong>, or <strong>Booking.com</strong>,
+          the entire stay appears as a single line item, often tied either to the check-in date (Dec 28) or the payout date.
+        </p>
+        <p>
+          However, your local city or county tax collector (Transit Occupancy Tax / TOT, Hotel Occupancy Tax / HOT, or Lodging Tax)
+          operates strictly by <strong>occupied calendar night</strong>:
+        </p>
+        <ul>
+          <li><strong>December (Q4 Filing — Due Jan 20 or 31):</strong> 4 nights (Dec 28, Dec 29, Dec 30, Dec 31).</li>
+          <li><strong>January (Q1 Filing — Due Feb 20 or April 30):</strong> 3 nights (Jan 1, Jan 2, Jan 3). Check-out occurs Jan 4 morning.</li>
+        </ul>
+        <p>
+          Reporting 100% of the booking in December inflates your Q4 municipal tax liability prematurely.
+          Reporting 100% in January exposes you to under-reporting penalties for Q4 during a municipal audit.
+        </p>
+      </section>
+
+      <section style="margin-bottom:2.5rem;">
+        <h2>The Rounding Error Problem: Why Simple Division Fails</h2>
+        <p>
+          Suppose your guest paid <strong>$1,000.00</strong> rent for the 7 nights.
+          A common mistake is dividing <code>$1000 / 7 = $142.8571...</code>:
+        </p>
+        <ul>
+          <li>4 nights in December &times; $142.857 = <strong>$571.43</strong></li>
+          <li>3 nights in January &times; $142.857 = <strong>$428.57</strong></li>
+          <li>Sum: <code>$571.43 + $428.57 = $1,000.00</code> (passes by luck)</li>
+        </ul>
+        <p>
+          Now consider a 3-night stay totaling <strong>$640.00</strong> crossing month boundaries (2 nights Month A, 1 night Month B):
+        </p>
+        <ul>
+          <li><code>$640 / 3 = $213.333...</code> per night.</li>
+          <li>Month A (2 nights): <code>2 &times; 213.33 = $426.66</code></li>
+          <li>Month B (1 night): <code>1 &times; 213.33 = $213.33</code></li>
+          <li>Sum: <code>$426.66 + $213.33 = $639.99</code> &rarr; <strong>1 cent lost!</strong></li>
+        </ul>
+        <p>
+          Across dozens of reservations, these accumulated penny discrepancies cause IRS 1099-K reconciliation mismatches
+          and red flags in automated city audit software.
+        </p>
+        <div style="background:var(--card-bg, #f8fafc);border:1px solid var(--border-color, #e2e8f0);border-radius:8px;padding:1.25rem;margin:1.5rem 0;">
+          <strong>The BedTaxCSV Solution: Hamilton Integer-Cent Proration</strong><br>
+          BedTaxCSV performs all calculations in integer cents (<code>BigInt</code>) using the Largest Remainder (Hamilton) method.
+          Every fractional cent is deterministically allocated to the highest remainder nights, guaranteeing that
+          <code>Sum(Monthly Slices) === Original Gross Cents</code> exactly.
+        </div>
+      </section>
+
+      <section style="margin-bottom:2.5rem;">
+        <h2>The 30-Night Long-Term Exemption Trap</h2>
+        <p>
+          Most US counties and cities exempt stays of <strong>30 consecutive nights or longer</strong> from occupancy tax.
+        </p>
+        <p>
+          A frequent spreadsheet blunder happens when cross-month stays are partitioned:
+          If a traveling nurse stays <strong>34 nights</strong> from November 15 to December 19 (16 nights in November, 18 nights in December),
+          a naive monthly spreadsheet looks at each month in isolation:
+        </p>
+        <ul>
+          <li>November slice: 16 nights &rarr; Spreadsheet flags as &ldquo;under 30 nights &rarr; Taxable!&rdquo;</li>
+          <li>December slice: 18 nights &rarr; Spreadsheet flags as &ldquo;under 30 nights &rarr; Taxable!&rdquo;</li>
+        </ul>
+        <p>
+          The host accidentally pays hundreds of dollars in taxes on a stay that is legally exempt!
+          <strong>BedTaxCSV checks the total reservation night count before slicing by month</strong>,
+          properly categorizing both the November and December slices as exempt.
+        </p>
+      </section>
+
+      <section style="margin-bottom:2.5rem;">
+        <h2>Marketplace Facilitator Laws: Avoiding Double Taxation</h2>
+        <p>
+          In many jurisdictions, <strong>Airbnb</strong> collects and remits TOT directly under Marketplace Facilitator laws.
+          However, <strong>Vrbo</strong> may only collect state taxes (leaving local county taxes to the host), and
+          <strong>Booking.com</strong> or direct bookings almost always leave 100% of tax remittance to the host.
+        </p>
+        <p>
+          When filing your municipal return:
+        </p>
+        <ol>
+          <li>Report <strong>Gross Receipts</strong> from all platforms.</li>
+          <li>Claim an allowable deduction for <strong>Taxes Remitted by Marketplace Facilitators</strong> (Airbnb).</li>
+          <li>Remit tax only on the net taxable amount (Vrbo + Booking.com + Direct).</li>
+          <li>Include a clear platform-by-platform audit schedule proving your deduction.</li>
+        </ol>
+      </section>
+
+      <section style="background:var(--hero-bg, #eff6ff);border:1px solid var(--hero-border, #bfdbfe);border-radius:12px;padding:2rem;margin:3rem 0;text-align:center;">
+        <h2 style="margin-top:0;">Reconcile Your Stays in 60 Seconds</h2>
+        <p style="max-width:580px;margin:0 auto 1.5rem auto;color:var(--text-color, #1e293b);">
+          Drop your Airbnb, Vrbo, and Booking.com CSVs into BedTaxCSV.
+          All calculations run 100% locally in your browser with zero server uploads and zero tracking.
+        </p>
+        <a href="index.html" class="btn btn-primary" style="font-size:1.05rem;padding:0.75rem 1.75rem;">
+          Open BedTaxCSV &amp; Test Live Demo
+        </a>
+      </section>
+
+      <section style="margin-bottom:2.5rem;">
+        <h2>Frequently Asked Questions</h2>
+        <dl style="display:grid;gap:1.5rem;">
+          <div>
+            <dt style="font-weight:700;margin-bottom:0.25rem;">Do my CSV booking files ever get uploaded to a server?</dt>
+            <dd style="margin:0;color:var(--text-muted, #64748b);">
+              No. BedTaxCSV enforces a strict Content Security Policy (<code>connect-src 'none'</code>) that physically disables network requests. All parsing, calculations, PDF rendering, and Excel exports execute entirely within your browser memory.
+            </dd>
+          </div>
+          <div>
+            <dt style="font-weight:700;margin-bottom:0.25rem;">What if my OTA changed their CSV column names?</dt>
+            <dd style="margin:0;color:var(--text-muted, #64748b);">
+              BedTaxCSV features a built-in 10-second interactive column mapper. If an unrecognized CSV layout is uploaded, simply map Check-In, Check-Out, and Accommodation rent to proceed.
+            </dd>
+          </div>
+          <div>
+            <dt style="font-weight:700;margin-bottom:0.25rem;">Are cleaning fees subject to municipal occupancy tax?</dt>
+            <dd style="margin:0;color:var(--text-muted, #64748b);">
+              This depends on your specific municipality. BedTaxCSV includes independent toggles for cleaning fees and pet fees, allowing you to tailor taxability to your local municipal tax code.
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </article>
+
+    <footer class="site-footer" style="border-top:1px solid var(--border-color, #e2e8f0);padding-top:1.5rem;margin-top:2rem;">
+      <p><strong>BedTaxCSV</strong> — Zero-Upload Occupancy Tax Reconciliation Utility. Runs 100% client-side with enforced <code>connect-src 'none'</code>.</p>
+      <p><a href="index.html">Main Reconciler App</a> · <a href="https://github.com/Santoro-Capital-UG/bedtaxcsv" target="_blank" rel="noopener noreferrer">GitHub Open Source</a></p>
+      <p class="muted">Calculation &amp; reconciliation aid — not official tax advice. Not affiliated with Airbnb, Vrbo, or Booking.com.</p>
+    </footer>
+  </main>
+</body>
+</html>

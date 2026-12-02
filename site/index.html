@@ -491,6 +491,23 @@
 
       <p id="checkout-note" class="checkout-note" hidden></p>
 
+      <div class="activation-callout">
+        <div class="activation-callout-title">⚡ 2-Step Gumroad Offline Activation</div>
+        <ol class="activation-steps">
+          <li>
+            <strong>Bought on Gumroad?</strong> Convert your Gumroad License Key (<code>XXXX-XXXX-...</code>) once into your cryptographically signed Offline <code>BTXPRO-...</code> key:<br>
+            <span class="activation-links">
+              👉 <a href="https://colony-gumroad-hub.andreas-santoro.workers.dev/activate?product=bedtaxcsv-pass" target="_blank" rel="noopener"><strong>Activate Quarterly Pass ($15)</strong></a> · 
+              <a href="https://colony-gumroad-hub.andreas-santoro.workers.dev/activate?product=bedtaxcsv-monthly" target="_blank" rel="noopener"><strong>Activate Host Monthly ($9/mo)</strong></a>
+            </span>
+            <span class="muted-small">Converts your Gumroad license while keeping BedTaxCSV 100% airgapped (enforced <code>connect-src 'none'</code>, 0 bytes uploaded).</span>
+          </li>
+          <li>
+            <strong>Paste your <code>BTXPRO-...</code> key below</strong> to unlock audit-ready exports offline.
+          </li>
+        </ol>
+      </div>
+
       <form id="license-form" class="license-form" novalidate>
         <label class="field">
           <span>Already have a Pro License Key? Verify offline via Ed25519</span>

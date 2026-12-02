@@ -802,8 +802,11 @@ function init() {
         link.rel = 'noopener noreferrer';
         const note = $('checkout-note');
         note.hidden = false;
+        const activateUrl = plan === 'monthly'
+          ? 'https://colony-gumroad-hub.andreas-santoro.workers.dev/activate?product=bedtaxcsv-monthly'
+          : 'https://colony-gumroad-hub.andreas-santoro.workers.dev/activate?product=bedtaxcsv-pass';
         note.innerHTML =
-          'Opening Gumroad checkout. Your license key (<code>BTXPRO-...</code>) is displayed immediately upon checkout and emailed to you. Paste it below to unlock offline!';
+          'Opening Gumroad checkout in a new tab. After purchase, convert your Gumroad license key once at our <a href="' + activateUrl + '" target="_blank" rel="noopener"><strong>Activation Hub</strong></a> to receive your signed offline <code>BTXPRO-...</code> key, then paste it below!';
         return;
       }
       e.preventDefault();

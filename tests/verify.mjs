@@ -444,7 +444,8 @@ await test('Strict Zero-Upload CSP, zero fetch(), zero external CDNs, accessible
     u.startsWith('http://schema.org') ||
     u.startsWith('https://santorocapital.gumroad.com/') ||
     u.startsWith('https://santoro-capital-ug.github.io/') ||
-    u.startsWith('https://github.com/Santoro-Capital-UG/');
+    u.startsWith('https://github.com/Santoro-Capital-UG/') ||
+    u.startsWith('https://colony-gumroad-hub.andreas-santoro.workers.dev/');
 
   for (const fname of siteFiles) {
     const content = fs.readFileSync(path.join(SITE_DIR, fname), 'utf8');

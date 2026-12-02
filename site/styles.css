@@ -815,6 +815,50 @@ input:focus, select:focus, textarea:focus {
   font-size: 0.82rem;
 }
 
+.activation-callout {
+  margin: 0.85rem 0 0.5rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.activation-callout-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+  color: var(--text);
+}
+
+.activation-steps {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  color: var(--text);
+}
+
+.activation-links {
+  margin: 0.25rem 0;
+  display: inline-block;
+}
+
+.activation-steps a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.muted-small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
 .license-form { display: grid; gap: 0.65rem; }
 .license-feedback { font-size: 0.83rem; font-weight: 600; min-height: 1.2em; }
 .license-feedback.ok { color: var(--ok); }

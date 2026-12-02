@@ -33,6 +33,45 @@ BedTaxCSV is a client-side web utility that runs 100% in your local browser:
 
 ---
 
+## 🛡️ Zero-Upload Proof (Enforced by Browser CSP)
+
+Your financial booking data never leaves your device. This is not just a policy promise — it is cryptographically and architecturally enforced:
+
+```html
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
+```
+
+- **`connect-src 'none'`**: The browser blocks all outgoing `fetch()`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, and network calls unconditionally.
+- **Pure Local Execution**: All computations, PDF generation, and Excel OOXML zip building occur inside your browser using native JavaScript and the standard WebCrypto API.
+- **Airgapped Operation**: Load the page once, disconnect your internet connection, and BedTaxCSV functions identically.
+
+---
+
+## 💎 Pricing & Gumroad Activation
+
+| Tier | Price | Features |
+| :--- | :---: | :--- |
+| **Free Forever** | **$0** | Multi-CSV import, auto-detection, cross-month proration, facilitator deduction schedule, double-tax checks, interactive column mapper. |
+| **Quarterly / Annual Filing Pass** | **$15** (one-time) | All Free features + Audit-Ready Municipal PDF Worksheet & Live-Formula Excel (`.xlsx`) exports for deadline filing. |
+| **Host Monthly** | **$9 / month** | All Pro features + unlimited exports, saved county rule profiles, multi-property support (up to 5 units). |
+
+### Checkout Links
+- **Quarterly Filing Pass ($15)**: [Buy via Gumroad](https://santorocapital.gumroad.com/l/bedtaxcsv-pass)
+- **Host Monthly ($9/mo)**: [Subscribe via Gumroad](https://santorocapital.gumroad.com/l/bedtaxcsv-monthly)
+
+### ⚡ 2-Step Airgapped Offline Key Activation
+
+Because BedTaxCSV enforces `connect-src 'none'`, the app cannot and will not call external licensing APIs directly from the browser. Activation is handled via a secure, privacy-preserving 2-step process:
+
+1. **Convert Gumroad License Key**:  
+   After checkout, copy your unique Gumroad license key (`XXXX-XXXX-XXXX-XXXX`) and visit the central activation hub:
+   - **Quarterly Pass**: [Activate Filing Pass](https://colony-gumroad-hub.andreas-santoro.workers.dev/activate?product=bedtaxcsv-pass)
+   - **Host Monthly**: [Activate Host Monthly](https://colony-gumroad-hub.andreas-santoro.workers.dev/activate?product=bedtaxcsv-monthly)
+2. **Unlock Offline**:  
+   The activation hub issues a signed, airgapped Ed25519 offline key (`BTXPRO-...`). Paste this key into BedTaxCSV's unlock dialog. BedTaxCSV verifies the cryptographic signature locally via WebCrypto without making a single network request.
+
+---
+
 ## 🚀 Quick Start (Run Locally)
 
 You can use the live web version at **[https://santoro-capital-ug.github.io/bedtaxcsv/](https://santoro-capital-ug.github.io/bedtaxcsv/)** or run it on your own machine:

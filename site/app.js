@@ -193,7 +193,7 @@ function renderLicenseStatus() {
     removeBtn.hidden = false;
   } else {
     pill.classList.remove('is-pro');
-    label.textContent = 'Free Mode · Unlock Pro';
+    label.textContent = 'Free Plan · Upgrade $15';
     proTags.forEach((el) => { el.hidden = false; });
     removeBtn.hidden = true;
   }
@@ -244,7 +244,7 @@ function readConfigFromForm() {
     propertyName: $('cfg-property').value,
     accountNumber: $('cfg-account').value,
     currency: $('cfg-currency').value,
-    taxRatePercent: $('cfg-rate').value,
+    taxRatePercent: $('cfg-rate').value.replace(',', '.'),
     cleaningFeeTaxable: $('cfg-cleaning-taxable').checked,
     petFeeTaxable: $('cfg-pet-taxable').checked,
     longTermExemptionEnabled: $('cfg-lt-enabled').checked,
@@ -335,7 +335,7 @@ function renderFileList() {
   if (state.files.length === 0) {
     clearBtn.hidden = true;
     list.innerHTML =
-      '<p class="empty-hint">No CSV files loaded yet. Drop your exports above or click <strong>Load Full Q4 2026 Multi-OTA Demo</strong> to inspect a live reconciliation.</p>';
+      '<p class="empty-hint">No CSV files loaded yet. Drop your exports above or click <strong>Try Sample Q4 Filing (3 CSVs)</strong> to inspect a live reconciliation.</p>';
     return;
   }
   clearBtn.hidden = false;
@@ -423,12 +423,14 @@ function renderFilingSummary(report) {
 
   const periodTxt = report.periodFilter === 'ALL' ? 'All Loaded Periods' : `Period ${report.periodFilter}`;
   $('filing-heading').textContent = `Municipal Filing Summary — ${periodTxt}`;
-  $('filing-sub').textContent = `${report.config.jurisdictionName} · ${report.config.propertyName || 'All Units'} · ${s.totalPeriodNights} occupied night(s) across ${s.periodSlicesCount} ledger slice(s)`;
+  const nightsLabel = s.totalPeriodNights === 1 ? '1 occupied night' : `${s.totalPeriodNights} occupied nights`;
+  const staysLabel = s.periodSlicesCount === 1 ? '1 stay' : `${s.periodSlicesCount} stays`;
+  $('filing-sub').textContent = `${report.config.jurisdictionName} · ${report.config.propertyName || 'All Units'} · ${nightsLabel} across ${staysLabel}`;
 
   $('meta-line1').textContent = `(${s.totalPeriodNights} prorated nights)`;
   $('val-line1').textContent = fmt(s.line1GrossCents);
 
-  $('meta-line2').textContent = `(Long-Term >= ${report.config.longTermMinNights}n: ${fmt(s.longTermExemptCents)} · Non-Taxable Fees: ${fmt(s.nonTaxableFeesCents)})`;
+  $('meta-line2').textContent = `(${report.config.longTermMinNights}+ night stays: ${fmt(s.longTermExemptCents)} · Non-Taxable Fees: ${fmt(s.nonTaxableFeesCents)})`;
   $('val-line2').textContent = `-${fmt(s.line2ExemptCents)}`;
 
   $('meta-line3').textContent = `(Est. platform-remitted tax: ${fmt(s.facilitatorTaxRemittedEstCents)})`;
@@ -440,6 +442,11 @@ function renderFilingSummary(report) {
   $('val-taxdue').textContent = fmt(s.taxDueCents);
 
   $('zero-filing-banner').hidden = !s.isMandatoryZeroFiling;
+
+  const exportActions = document.querySelector('.export-actions');
+  if (exportActions) {
+    exportActions.classList.toggle('is-empty', report.allSlices.length === 0);
+  }
 }
 
 function renderTables(report) {
@@ -453,7 +460,7 @@ function renderTables(report) {
   // 1. Cross-Month Conflicts Table
   const cmBody = $('tbody-cross-month');
   if (report.crossMonthConflicts.length === 0) {
-    cmBody.innerHTML = '<tr><td colspan="7" class="muted">No cross-month reservations detected yet. Load the Q4 2026 demo or drop your CSVs above.</td></tr>';
+    cmBody.innerHTML = '<tr><td colspan="7" class="muted">No cross-month reservations detected yet. Try Sample Q4 Filing (3 CSVs) or drop your CSVs above.</td></tr>';
   } else {
     cmBody.innerHTML = report.crossMonthConflicts
       .map((c) => {
@@ -501,7 +508,7 @@ function renderTables(report) {
   // 3. Period Line-Item Ledger Table
   const lBody = $('tbody-ledger');
   if (report.ledgerSlices.length === 0) {
-    lBody.innerHTML = '<tr><td colspan="12" class="muted">No booking slices in this period.</td></tr>';
+    lBody.innerHTML = '<tr><td colspan="12" class="muted">No stays in this period yet.</td></tr>';
   } else {
     lBody.innerHTML = report.ledgerSlices
       .map((sl) => {
@@ -608,7 +615,7 @@ function init() {
     addCsvText('airbnb_q4_2026.csv', SAMPLE_CSVS['airbnb_q4_2026.csv'], { openMapperIfNeeded: false });
     addCsvText('vrbo_q4_2026.csv', SAMPLE_CSVS['vrbo_q4_2026.csv'], { openMapperIfNeeded: false });
     addCsvText('booking_q4_2026.csv', SAMPLE_CSVS['booking_q4_2026.csv'], { openMapperIfNeeded: false });
-    showToast('Loaded Airbnb + Vrbo + Booking.com Q4 2026 demo datasets (Dec 2026 active).');
+    showToast('Loaded Airbnb + Vrbo + Booking.com Q4 2026 sample datasets (Dec 2026 active).');
   });
   $('btn-demo-airbnb').addEventListener('click', () => {
     addCsvText('airbnb_q4_2026.csv', SAMPLE_CSVS['airbnb_q4_2026.csv']);
@@ -832,8 +839,8 @@ function init() {
       }
       renderLicenseStatus();
       feedback.className = 'license-feedback ok';
-      feedback.textContent = `Unlocked offline! ${res.payload.label || 'Pro'} verified via Ed25519.`;
-      showToast('Pro exports unlocked offline via Ed25519!');
+      feedback.textContent = `Unlocked offline! ${res.payload.label || 'Pro'} verified.`;
+      showToast('Pro exports unlocked offline!');
       setTimeout(() => $('pro-dialog').close(), 650);
     } else {
       feedback.className = 'license-feedback err';

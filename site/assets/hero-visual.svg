@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" fill="none">
+  <defs>
+    <filter id="cardShadow" x="-10%" y="-8%" width="124%" height="124%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#162A30" flood-opacity="0.06"/>
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#162A30" flood-opacity="0.04"/>
+    </filter>
+    <filter id="worksheetShadow" x="-8%" y="-6%" width="120%" height="120%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#162A30" flood-opacity="0.08"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#162A30" flood-opacity="0.04"/>
+    </filter>
+    <linearGradient id="flow1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D95D4B" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#0E6B73" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="flow2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0E6B73" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#0E6B73" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="flow3" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#C89B3C" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#0E6B73" stop-opacity="0.85"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background Canvas -->
+  <rect width="640" height="400" rx="14" fill="#F6F9FA"/>
+  <rect x="0.5" y="0.5" width="639" height="399" rx="13.5" stroke="#E2ECEF"/>
+
+  <!-- Left: Section Header -->
+  <text x="24" y="23" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="8.5" font-weight="700" fill="#7E97A0" letter-spacing="0.5">ALL Q4 STAYS · INCL. 3 SPLIT STAYS</text>
+
+  <!-- Left: 3 OTA Source Cards -->
+  <!-- 1. Airbnb Card -->
+  <g filter="url(#cardShadow)">
+    <rect x="22" y="32" width="204" height="86" rx="10" fill="#FFFFFF" stroke="#FADAD5"/>
+    <path d="M22 42 Q22 32 32 32 L36 32 L36 118 L32 118 Q22 118 22 108 Z" fill="#D95D4B"/>
+    <!-- Platform Badge -->
+    <rect x="42" y="44" width="66" height="18" rx="4" fill="#FDF0EE"/>
+    <text x="75" y="56.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="8.5" font-weight="700" fill="#D95D4B" letter-spacing="0.4" text-anchor="middle">AIRBNB</text>
+    <text x="214" y="57" font-family="ui-monospace, 'SF Mono', monospace" font-size="11.5" font-weight="700" fill="#162A30" text-anchor="end">$2,275.00</text>
+    
+    <text x="42" y="79" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="600" fill="#162A30">HM2NYE2027 · 7 Nights</text>
+    <text x="42" y="96" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9" fill="#526A72">Dec 28 → Jan 4 (Split Stay)</text>
+  </g>
+
+  <!-- 2. Vrbo Card -->
+  <g filter="url(#cardShadow)">
+    <rect x="22" y="142" width="204" height="86" rx="10" fill="#FFFFFF" stroke="#D8E4E8"/>
+    <path d="M22 152 Q22 142 32 142 L36 142 L36 228 L32 228 Q22 228 22 218 Z" fill="#0E6B73"/>
+    <!-- Platform Badge -->
+    <rect x="42" y="154" width="58" height="18" rx="4" fill="#E6F4F5"/>
+    <text x="71" y="166.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="8.5" font-weight="700" fill="#0E6B73" letter-spacing="0.4" text-anchor="middle">VRBO</text>
+    <text x="214" y="167" font-family="ui-monospace, 'SF Mono', monospace" font-size="11.5" font-weight="700" fill="#162A30" text-anchor="end">$1,610.00</text>
+    
+    <text x="42" y="189" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="600" fill="#162A30">HA-915502 · 5 Nights</text>
+    <text x="42" y="206" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9" fill="#526A72">Dec 29 → Jan 3 (Split Stay)</text>
+  </g>
+
+  <!-- 3. Booking.com Card -->
+  <g filter="url(#cardShadow)">
+    <rect x="22" y="252" width="204" height="86" rx="10" fill="#FFFFFF" stroke="#F3E5C5"/>
+    <path d="M22 262 Q22 252 32 252 L36 252 L36 338 L32 338 Q22 338 22 328 Z" fill="#C89B3C"/>
+    <!-- Platform Badge -->
+    <rect x="42" y="264" width="68" height="18" rx="4" fill="#FEF8EC"/>
+    <text x="76" y="276.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="8.5" font-weight="700" fill="#C89B3C" letter-spacing="0.4" text-anchor="middle">BOOKING</text>
+    <text x="214" y="277" font-family="ui-monospace, 'SF Mono', monospace" font-size="11.5" font-weight="700" fill="#162A30" text-anchor="end">$730.00</text>
+    
+    <text x="42" y="299" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="600" fill="#162A30">#4439901122 · 3 Nights</text>
+    <text x="42" y="316" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9" fill="#526A72">Dec 30 → Jan 2 (Split Stay)</text>
+  </g>
+
+  <!-- Converging Flow Lines -->
+  <path d="M226 75 C256 75, 260 148, 290 156" fill="none" stroke="url(#flow1)" stroke-width="2.5" stroke-dasharray="4 3"/>
+  <path d="M226 185 C252 185, 264 185, 290 185" fill="none" stroke="url(#flow2)" stroke-width="2.5" stroke-dasharray="4 3"/>
+  <path d="M226 295 C256 295, 260 220, 290 208" fill="none" stroke="url(#flow3)" stroke-width="2.5" stroke-dasharray="4 3"/>
+
+  <!-- Centered Flow Reconcile Pill -->
+  <g filter="url(#cardShadow)">
+    <rect x="238" y="172" width="46" height="26" rx="13" fill="#FFFFFF" stroke="#0E6B73" stroke-width="1.5"/>
+    <path d="M256 180 L262 185 L256 190" stroke="#0E6B73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Right: Spotless Municipal Tax Summary Worksheet -->
+  <g filter="url(#worksheetShadow)">
+    <rect x="296" y="24" width="324" height="352" rx="12" fill="#FFFFFF" stroke="#D8E4E8"/>
+    
+    <!-- Top Header Banner -->
+    <rect x="296" y="24" width="324" height="54" rx="12" fill="#F0F7F8"/>
+    <rect x="296" y="66" width="324" height="12" fill="#F0F7F8"/>
+    <line x1="296" y1="78" x2="620" y2="78" stroke="#D8E4E8"/>
+    
+    <!-- Eyebrow & Title -->
+    <text x="314" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9" font-weight="700" fill="#0E6B73" letter-spacing="0.8">COUNTY TRANSIENT OCCUPANCY TAX</text>
+    <text x="314" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="700" fill="#162A30">Reconciliation Worksheet · Q4</text>
+    <rect x="532" y="38" width="72" height="20" rx="10" fill="#E6F4F5" stroke="#C4E2E5"/>
+    <text x="568" y="52" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9.5" font-weight="600" fill="#0E6B73" text-anchor="middle">DEC 2026</text>
+
+    <!-- Cross-Month Visual Split Bar -->
+    <text x="314" y="100" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9.5" font-weight="600" fill="#526A72">Cross-Month Night Allocation (Dec 28 - Jan 4):</text>
+    <rect x="314" y="108" width="180" height="12" rx="3" fill="#0E6B73"/>
+    <rect x="498" y="108" width="106" height="12" rx="3" fill="#EDF3F5" stroke="#D8E4E8"/>
+    <text x="404" y="117.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="8.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">9 NIGHTS IN Q4 RETURN</text>
+    <text x="551" y="117.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="8.5" font-weight="600" fill="#7E97A0" text-anchor="middle">6n TO Q1 (JAN)</text>
+
+    <!-- Worksheet Rows -->
+    <!-- Line 1 -->
+    <rect x="314" y="132" width="290" height="28" rx="6" fill="#F6F9FA"/>
+    <text x="324" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="600" fill="#162A30">Line 1 · Gross Receipts</text>
+    <text x="594" y="150" font-family="ui-monospace, 'SF Mono', monospace" font-size="11.5" font-weight="700" fill="#162A30" text-anchor="end">$4,032.67</text>
+
+    <!-- Line 2 -->
+    <rect x="314" y="166" width="290" height="28" rx="6" fill="#FFFFFF"/>
+    <text x="324" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#526A72">Line 2 · Exempt Stays (&gt;30n)</text>
+    <text x="594" y="184" font-family="ui-monospace, 'SF Mono', monospace" font-size="11.5" font-weight="500" fill="#526A72" text-anchor="end">-$0.00</text>
+
+    <!-- Line 3 -->
+    <rect x="314" y="200" width="290" height="28" rx="6" fill="#FFFFFF"/>
+    <text x="324" y="218" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#526A72">Line 3 · Platform Remitted (Airbnb)</text>
+    <text x="594" y="218" font-family="ui-monospace, 'SF Mono', monospace" font-size="11.5" font-weight="600" fill="#D95D4B" text-anchor="end">-$1,300.00</text>
+
+    <!-- Line 4 Subtotal -->
+    <rect x="314" y="234" width="290" height="30" rx="6" fill="#E6F4F5" stroke="#C4E2E5"/>
+    <text x="324" y="253" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" fill="#0E6B73">Line 4 · Net Taxable</text>
+    <text x="594" y="253" font-family="ui-monospace, 'SF Mono', monospace" font-size="12" font-weight="700" fill="#0E6B73" text-anchor="end">$2,732.67</text>
+
+    <!-- Divider -->
+    <line x1="314" y1="274" x2="604" y2="274" stroke="#D8E4E8" stroke-dasharray="2 2"/>
+
+    <!-- Bottom Total & Verified Seal -->
+    <!-- Total Due -->
+    <text x="314" y="296" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9.5" font-weight="600" fill="#7E97A0">NET COUNTY TAX DUE (10.5%)</text>
+    <text x="314" y="324" font-family="ui-monospace, 'SF Mono', monospace" font-size="22" font-weight="800" fill="#0E6B73">$286.93</text>
+    <text x="314" y="348" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9" fill="#526A72">Line 3 Airbnb deduction saved: $136.50</text>
+
+    <!-- Verified Seal Badge -->
+    <g transform="translate(460, 286)">
+      <rect x="0" y="0" width="144" height="42" rx="21" fill="#EDF7F2" stroke="#1B7A58" stroke-width="1.5"/>
+      <circle cx="21" cy="21" r="13" fill="#1B7A58"/>
+      <path d="M16 21 L19.5 24.5 L26 17" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="42" y="19" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9" font-weight="800" fill="#1B7A58" letter-spacing="0.4">AUDIT-BALANCED</text>
+      <text x="42" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="8.5" font-weight="600" fill="#2E7D32">Zero Cent Drift</text>
+    </g>
+  </g>
+</svg>

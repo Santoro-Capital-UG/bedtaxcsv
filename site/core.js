@@ -849,9 +849,10 @@ export function ratePercentToDecimal(taxRatePercent) {
 export function sanitizeConfig(rawConfig = {}) {
   const fac = rawConfig.facilitators || {};
   const minNights = Number.parseInt(rawConfig.longTermMinNights, 10);
-  const rateNum = Number.parseFloat(String(rawConfig.taxRatePercent ?? DEFAULT_CONFIG.taxRatePercent));
+  const rawRateStr = String(rawConfig.taxRatePercent ?? DEFAULT_CONFIG.taxRatePercent).replace(',', '.');
+  const rateNum = Number.parseFloat(rawRateStr);
   const rateStr = Number.isFinite(rateNum) && rateNum >= 0 && rateNum <= 100
-    ? String(rawConfig.taxRatePercent).trim()
+    ? rawRateStr.trim()
     : DEFAULT_CONFIG.taxRatePercent;
 
   return {

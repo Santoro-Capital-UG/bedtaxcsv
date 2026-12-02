@@ -440,6 +440,8 @@ await test('Strict Zero-Upload CSP, zero fetch(), zero external CDNs, accessible
   const isAllowedUrl = (u) =>
     u.startsWith('http://schemas.openxmlformats.org/') ||
     u.startsWith('http://www.sitemaps.org/schemas/sitemap/0.9') ||
+    u.startsWith('https://schema.org') ||
+    u.startsWith('http://schema.org') ||
     u.startsWith('https://santorocapital.gumroad.com/') ||
     u.startsWith('https://santoro-capital-ug.github.io/') ||
     u.startsWith('https://github.com/Santoro-Capital-UG/');

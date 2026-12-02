@@ -6,7 +6,80 @@
   <meta name="color-scheme" content="light dark">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
   <meta name="description" content="Zero-upload Occupancy Tax (TOT / HOT) CSV reconciler for Airbnb, Vrbo, Booking.com and Direct bookings. Night-by-night cross-month proration, 30-night exemption, facilitator deductions, audit-ready PDF & live-formula Excel export — 100% locally in your browser.">
+  <link rel="canonical" href="https://santoro-capital-ug.github.io/bedtaxcsv/">
+  <meta property="og:title" content="BedTaxCSV — Zero-Upload Occupancy Tax (TOT/HOT) CSV Reconciler">
+  <meta property="og:description" content="Reconcile Airbnb, Vrbo, Booking.com CSVs for municipal occupancy tax (TOT/HOT). Night-by-night cross-month proration, 30-night exemption, marketplace facilitator deductions & zero-filing proof. 100% browser-local.">
+  <meta property="og:url" content="https://santoro-capital-ug.github.io/bedtaxcsv/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="BedTaxCSV — Zero-Upload Occupancy Tax (TOT/HOT) CSV Reconciler">
+  <meta name="twitter:description" content="Reconcile Airbnb, Vrbo, Booking.com CSVs for municipal occupancy tax (TOT/HOT). Night-by-night cross-month proration, 30-night exemption, zero-filing proof. 100% browser-local.">
   <title>BedTaxCSV — Zero-Upload Occupancy Tax (TOT/HOT) CSV Reconciler</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "BedTaxCSV",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any (Modern Web Browser)",
+        "url": "https://santoro-capital-ug.github.io/bedtaxcsv/",
+        "description": "Zero-upload municipal occupancy tax (TOT / HOT) CSV reconciler for Airbnb, Vrbo, and Booking.com hosts. Features integer-exact cross-month night proration, 30-night exemption tracking, marketplace facilitator deductions, audit-ready PDF, and live-formula Excel generation.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Zero-upload client-side CSV processing with connect-src 'none' Content Security Policy",
+          "Exact cross-month reservation night proration (Hamilton integer largest-remainder)",
+          "Multi-channel support for Airbnb, Vrbo, Booking.com, and custom CSV imports",
+          "30-night consecutive long-term tax exemption calculation",
+          "Marketplace facilitator deduction & zero-filing proof generation",
+          "Client-side audit-ready PDF and live-formula Excel (.xlsx) export"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does BedTaxCSV split cross-month reservations like Dec 28 to Jan 4?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "BedTaxCSV uses integer-cent Hamilton largest-remainder proration to distribute accommodation rent across nights. Nights falling in December are attributed to December or Q4, and nights falling in January are attributed to January or Q1, eliminating 1-cent rounding drift."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are booking CSV files uploaded to any external server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. BedTaxCSV operates strictly in your browser memory. The web page enforces a Content Security Policy with connect-src 'none', technically preventing any network transmission of guest or booking data."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does BedTaxCSV handle Airbnb and Vrbo marketplace facilitator taxes?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "When platforms collect and remit taxes on your behalf, BedTaxCSV records these as Marketplace Facilitator Deductions. This produces the required 4-number municipal worksheet (Gross Rent, Facilitator Remitted, Exemptions, Net Taxable Remittance) to substantiate zero-filings and avoid double taxation."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does the 30-night long-term exemption apply across month boundaries?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. If a guest stays 30 or more consecutive nights spanning two months (e.g., 34 nights from December 15 to January 18), BedTaxCSV verifies the reservation total length and marks both monthly portions as exempt from municipal TOT/HOT."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>

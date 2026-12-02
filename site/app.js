@@ -1147,12 +1147,20 @@ function init() {
     renderLicenseStatus();
   });
 
-  // Initial render (and Flagship ?demo=1 auto-load)
+  // Initial render (and Flagship ?demo=1 / ?preset=<id> auto-load)
   restoreSavedLicense();
-  const isDemoMode = new URLSearchParams(window.location.search).get('demo') === '1';
+  const params = new URLSearchParams(window.location.search);
+  const presetParam = params.get('preset');
+  const matchedPreset = presetParam ? JURISDICTION_PRESETS.find((p) => p.id === presetParam) : null;
+  if (matchedPreset) {
+    state.config = sanitizeConfig(matchedPreset.config);
+    writeConfigToForm();
+    $('preset-select').value = matchedPreset.id;
+  }
+  const isDemoMode = params.get('demo') === '1';
   if (isDemoMode) {
     document.body.classList.add('demo-focus');
-    loadFullDemo({ resetToDefaultPreset: true, scrollToResults: false, instantScroll: false, silent: true });
+    loadFullDemo({ resetToDefaultPreset: !matchedPreset, scrollToResults: false, instantScroll: false, silent: true });
   } else {
     recomputeAndRender();
   }

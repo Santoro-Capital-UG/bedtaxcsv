@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
+  <meta name="description" content="Compare municipal occupancy tax (TOT, HOT, TDT) rates, 30/90/180-night exemption thresholds, cleaning fee rules, and Airbnb/Vrbo facilitator coverage across 20 top US short-term rental counties.">
+  <link rel="canonical" href="https://santoro-capital-ug.github.io/bedtaxcsv/airbnb-occupancy-tax-calculator-by-county.html">
+  <meta property="og:site_name" content="BedTaxCSV">
+  <meta property="og:title" content="Airbnb &amp; Vrbo Occupancy Tax (TOT/HOT) Calculator — 20 Top US Counties | BedTaxCSV">
+  <meta property="og:description" content="Look up local bed tax rates, long-term stay exemptions, fee taxability, and Airbnb/Vrbo remittance rules across 20 US counties — then reconcile your CSVs locally in 60 seconds.">
+  <meta property="og:url" content="https://santoro-capital-ug.github.io/bedtaxcsv/airbnb-occupancy-tax-calculator-by-county.html">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://santoro-capital-ug.github.io/bedtaxcsv/assets/og-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="BedTaxCSV — File Airbnb and Vrbo Bed Tax in 60 seconds without double-paying">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Airbnb &amp; Vrbo Occupancy Tax (TOT/HOT) Calculator — 20 Top US Counties | BedTaxCSV">
+  <meta name="twitter:description" content="Compare local TOT/HOT/TDT rates, exemption thresholds, and facilitator rules for 20 US STR counties — then launch your 1-click browser calculator.">
+  <meta name="twitter:image" content="https://santoro-capital-ug.github.io/bedtaxcsv/assets/og-card.png">
+  <title>Airbnb &amp; Vrbo Occupancy Tax (TOT/HOT) Calculator — 20 Top US Counties | BedTaxCSV</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Airbnb & Vrbo Occupancy Tax (TOT/HOT) Calculator — 20 Top US Counties",
+        "description": "County-by-county US short-term rental occupancy tax rates, long-term stay exemptions, cleaning and pet fee taxability, and marketplace facilitator rules for Airbnb, Vrbo, and Booking.com hosts.",
+        "url": "https://santoro-capital-ug.github.io/bedtaxcsv/airbnb-occupancy-tax-calculator-by-county.html",
+        "image": "https://santoro-capital-ug.github.io/bedtaxcsv/assets/og-card.png",
+        "author": {
+          "@type": "Organization",
+          "name": "BedTaxCSV"
+        }
+      },
+      {
+        "@type": "HowTo",
+        "name": "How to Calculate Municipal Occupancy Tax (TOT/HOT) for Your US County",
+        "description": "Calculate exact county bed tax from raw Airbnb, Vrbo, and Booking.com reservation CSV exports without double-paying platform-remitted taxes.",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "Export your platform reservation CSVs",
+            "text": "Download your raw reservation or transaction history CSV from Airbnb, Vrbo, Booking.com, or your direct property management software for the filing month or quarter."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Pick your county preset or customize the 4 tax rules",
+            "text": "Select one of the 20 pre-configured US STR counties in BedTaxCSV—or enter your exact municipal rate, cleaning and pet fee taxability, long-term exemption nights, and which platforms already remit local tax."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Copy your 4-line county return summary",
+            "text": "Review Line 1 (Gross Rental Receipts), Line 2 (Exempt Stays & Fees), Line 3 (Platform-Remitted Deductions), and Line 4 (Net Taxable Receipts), then copy the verified figures into your city or county tax portal."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Are cleaning fees and pet fees included in US county occupancy tax?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In most US vacation rental counties (including California, Florida, Texas, Colorado, Tennessee, and Hawaii), mandatory cleaning fees are taxable as part of gross rental receipts. Pet fee rules vary—for example, Buncombe County and Dare County in North Carolina commonly exempt optional pet fees. BedTaxCSV lets you toggle both fees per county."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How many consecutive nights make a short-term rental stay tax-exempt?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Exemption thresholds depend on state and local ordinance: 30+ consecutive nights is standard in most California, Texas, Colorado, Arizona, and Tennessee cities, 29+ nights applies in Palm Springs, CA, 90+ nights applies in North and South Carolina counties, and 180 to 181+ nights applies in Hawaii and Florida counties."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if my US county is not in the 20 built-in presets?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "BedTaxCSV works for any US city, county, or state lodging tax. Simply type your municipality name, local tax rate percentage, exemption night threshold, and facilitator checkboxes once, then click Save Rules to reuse your custom JSON county profile every filing period."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does BedTaxCSV upload my Airbnb or Vrbo spreadsheets to a server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. BedTaxCSV runs 100% locally inside your web browser with zero file uploads and no account signup. Your guest names, stay dates, and payouts never leave your computer."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#article-content">Skip to county tax calculator guide</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="index.html">
+        <svg class="brand-icon" width="36" height="36" viewBox="0 0 36 36" fill="none" aria-label="BedTaxCSV Logo">
+          <rect width="36" height="36" rx="10" fill="#E6F4F5"/>
+          <path d="M7 16L18 8L29 16" stroke="#0E6B73" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="11" y="14" width="14" height="15" rx="3" fill="#FFFFFF" stroke="#0E6B73" stroke-width="2"/>
+          <line x1="14" y1="18.5" x2="22" y2="18.5" stroke="#7E97A0" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="14" y1="22.5" x2="19" y2="22.5" stroke="#7E97A0" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="21.5" cy="22.5" r="1.5" fill="#D95D4B"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">BedTaxCSV</span>
+          <span class="brand-sub">Multi-Platform STR Bed Tax Reconciler</span>
+        </div>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="index.html" class="nav-link">Reconciler App</a>
+        <a href="airbnb-occupancy-tax-calculator-by-county.html" class="nav-link" aria-current="page">20-County Rates</a>
+        <a href="vrbo-booking-com-tot-tax-reconciliation.html" class="nav-link">Multi-OTA Guide</a>
+        <a href="zero-dollar-occupancy-tax-filing-proof.html" class="nav-link">$0 Filing Proof</a>
+      </nav>
+
+      <div class="topbar-badges">
+        <span class="trust-pill" title="100% browser-local privacy. Your booking CSVs never leave your device.">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+            <path d="M8 1.5 2.5 3.8v4.1c0 3.3 2.3 5.7 5.5 6.6 3.2-.9 5.5-3.3 5.5-6.6V3.8L8 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="m5.6 8.1 1.6 1.6 3.4-3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          100% Private · Zero Uploads
+        </span>
+        <a href="index.html?demo=1" class="btn btn-primary btn-sm">Try Live Q4 Demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="article-content" class="container guide-main">
+    <nav class="breadcrumbs" aria-label="Breadcrumbs">
+      <a href="index.html">Home</a>
+      <span aria-hidden="true">/</span>
+      <span>Host Filing Guides</span>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">20-County Occupancy Tax Calculator</span>
+    </nav>
+
+    <article>
+      <header class="guide-hero">
+        <p class="eyebrow">US STR COUNTY TAX DIRECTORY · TOT / HOT / TDT PRESETS</p>
+        <h1>Airbnb &amp; Vrbo Occupancy Tax (TOT/HOT) Calculator — 20 Top US Counties</h1>
+        <p class="guide-lead">
+          Local vacation rental bed taxes range from <strong>2.0% to 11.5%</strong> across major US destinations — and every county sets its own rules for
+          long-term stay exemptions, cleaning fees, and whether Airbnb or Vrbo remits tax directly. Look up your county below and launch it in one click.
+        </p>
+
+        <div class="guide-kpi-row" aria-label="County directory highlights">
+          <div class="guide-kpi-card">
+            <span class="guide-kpi-val">20 Presets</span>
+            <span class="guide-kpi-label">Built-in US STR counties &amp; cities</span>
+          </div>
+          <div class="guide-kpi-card">
+            <span class="guide-kpi-val">2.0% – 11.5%</span>
+            <span class="guide-kpi-label">Local TOT / HOT / TDT tax rates</span>
+          </div>
+          <div class="guide-kpi-card">
+            <span class="guide-kpi-val accent-green">29 – 181n</span>
+            <span class="guide-kpi-label">Long-term exemption thresholds</span>
+          </div>
+          <div class="guide-kpi-card">
+            <span class="guide-kpi-val accent-coral">0 Uploads</span>
+            <span class="guide-kpi-label">100% private local browser math</span>
+          </div>
+        </div>
+
+        <div class="guide-hero-actions">
+          <a href="index.html?demo=1" class="btn btn-primary btn-lg">Try Interactive Q4 Demo (3 CSVs)</a>
+          <a href="index.html#workspace-setup" class="btn btn-outline btn-lg">Drop Your Own CSVs Free</a>
+        </div>
+      </header>
+
+      <!-- FULL 20-COUNTY REFERENCE TABLE -->
+      <section class="guide-section-card" aria-labelledby="county-table-heading">
+        <h2 id="county-table-heading">All 20 Built-In US Short-Term Rental County &amp; City Tax Presets</h2>
+        <p>
+          Click any <strong>Try Preset &rarr;</strong> link to open BedTaxCSV pre-loaded with that municipality’s local rate, exemption threshold,
+          fee taxability, and marketplace facilitator defaults. Always confirm current ordinances with your local tax collector before filing.
+        </p>
+
+        <div class="responsive-table-wrap table-full-height" tabindex="0" role="region" aria-labelledby="county-table-caption">
+          <table class="county-table" style="--col-2: 'Local Rate'; --col-3: 'Exempt Stays'; --col-4: 'Fee Taxability'; --col-5: 'Typical Facilitator'; --col-6: 'Calculator';">
+            <caption id="county-table-caption">20 Pre-Configured US Vacation Rental Counties &amp; Cities (TOT / HOT / TDT / MCTAT)</caption>
+            <thead>
+              <tr>
+                <th scope="col">County / Municipality</th>
+                <th scope="col" class="num">Rate</th>
+                <th scope="col" class="num">Exempt</th>
+                <th scope="col">Fee Taxability</th>
+                <th scope="col">Typical Facilitator</th>
+                <th scope="col">Preset</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- California (5) -->
+              <tr>
+                <th scope="row">Monterey County, CA <span class="county-region-tag">CA · TOT</span></th>
+                <td class="num"><strong>10.5%</strong></td>
+                <td class="num">30+ nights</td>
+                <td>Cleaning + Pet taxable</td>
+                <td>Airbnb remits; verify Vrbo &amp; Booking</td>
+                <td><a class="county-preset-link" href="index.html?demo=1&amp;preset=monterey_ca">Try Preset &rarr;</a></td>
+              </tr>
+              <tr>
+                <th scope="row">San Diego, CA <span class="county-region-tag">CA · TOT</span></th>
+                <td class="num"><strong>10.5%</strong></td>
+                <td class="num">30+ nights</td>
+                <td>Cleaning + Pet taxable</td>
+                <td>Airbnb &amp; Vrbo remit; Booking/Direct host-filed</td>
+                <td><a class="county-preset-link" href="index.html?demo=1&amp;preset=san_diego_ca">Try Preset &rarr;</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Palm Springs, CA <span class="county-region-tag">CA · TOT</span></th>
+                <td class="num"><strong>11.5%</strong></td>
+                <td class="num">29+ nights</td>
+                <td>Cleaning + Pet taxable</td>
+                <td>Airbnb remits; verify Vrbo &amp; Direct</td>
+                <td><a class="county-preset-link" href="index.html?demo=1&amp;preset=palm_springs_ca">Try Preset &rarr;</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Big Bear Lake, CA <span class="county-region-tag">CA · TOT</span></th>
+                <td class="num"><strong>9.0%</strong></td>
+                <td class="num">30+ nights</td>
+                <td>Cleaning + Pet taxable</td>
+                <td>Airbnb remits; Vrbo/Booking host-filed</td>
+                <td><a class="county-preset-link" href="index.html?demo=1&amp;preset=big_bear_lake_ca">Try Preset &rarr;</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Placer County / Lake Tahoe, CA <span class="county-region-tag">CA · TOT</span></th>
+                <td class="num"><strong>10.0%</strong></td>
+                <td class="num">30+ nights</td>
+                <td>Cleaning + Pet taxable</td>
+                <td>Airbnb remits; verify Vrbo &amp; Booking</td>
+                <td><a class="county-preset-link" href="index.html?demo=1&amp;preset=placer_tahoe_ca">Try Preset &rarr;</a></td>
+              </tr>
+
+              <!-- Florida (3) -->
+              <tr>
+                <th scope="row">Miami-Dade County, FL <span class="county-region-tag">FL · TDT</span></th>
+                <td class="num"><strong>6.0%</strong></td>
+                <td class="num">181+ nights</td>
+                <td>Cleaning + Pet taxable</td>
+                <td>Airbnb remits; verify county Vrbo TDT</td>
+                <td><a class="county-preset-link" href="index.html?demo=1&amp;preset=miami_dade_fl">Try Preset &rarr;</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Osceola County / Kissimmee, FL <span class="county-region-tag">FL · TDT</span></th>
+                <td class="num"><strong>6.0%</strong></td>
+                <td class="num">181+ nights</td>
+                <td>Cleaning + Pet taxable</td>
+                <td>Airbnb remits; verify county Vrbo TDT</td>
+                <td><a class="county-preset-link" href="index.html?demo=1&amp;preset=osceola_kissimmee_fl">Try Preset &rarr;</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Okaloosa County / Destin, FL <span class="county-region-tag">FL · TDT</span></th>
+                <td class="num"><strong>5.0%</strong></td>
+                <td class="num">181+ nights</td>
+                <td>Cleaning + Pet taxable</td>
+                <td>Airbnb remits; verify county Vrbo TDT</td>
+                <td><a class="county-preset-link" href="index.html?demo=1&amp;preset=okaloosa_destin_fl">Try Preset &rarr;</a></td>
+              </tr>
+
+              <!-- Texas & Mountain West (4) -->
+              <tr>
+                <th scope="row">Austin, TX <span class="county-region-tag">TX · HOT</span></th>
+                <td class="num"><strong>11.0%</strong></td>
+                <td class="num">30+ nights</td>
+                <td>Cleaning + Pet taxable</td>
+                <td>Airbnb &amp; Vrbo remit; Direct host-filed</td>
+                <td><a class="county-preset-link" href="index.html?demo=1&amp;preset=austin_tx">Try Preset &rarr;</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Denver, CO <span class="county-region-tag">CO · Lodger's</span></th>
+                <td class="num"><strong>10.75%</strong></td>
+                <td class="num">30+ nights</td>
+                <td>Cleaning + Pet taxable</td>
+                <td>Airbnb remits; verify Vrbo &amp; Booking</td>
+                <td><a class="county-preset-link" href="index.html?demo=1&amp;preset=denver_co">Try Preset &rarr;</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Breckenridge, CO <span class="county-region-tag">CO · Accomm</span></th>
+                <td class="num"><strong>3.4%</strong></td>
+                <td class="num">30+ nights</td>
+                <td>Cleaning + Pet taxable</td>
+                <td>Airbnb remits; verify Vrbo &amp; Direct</td>
+                <td><a class="county-preset-link" href="index.html?demo=1&amp;preset=breckenridge_co">Try Preset &rarr;</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Scottsdale, AZ <span class="county-region-tag">AZ · Transient</span></th>
+                <td class="num"><strong>5.0%</strong></td>
+                <td class="num">30+ nights</td>
+                <td>Cleaning + Pet taxable</td>
+                <td>Airbnb &amp; Vrbo remit; Direct host-filed</td>
+                <td><a class="county-preset-link" href="index.html?demo=1&amp;preset=scottsdale_az">Try Preset &rarr;</a></td>
+              </tr>
+
+              <!-- Southeast & Coastal (8) -->
+              <tr>
+                <th scope="row">Nashville / Davidson County, TN <span class="county-region-tag">TN · HOT</span></th>
+                <td class="num"><strong>7.0%</strong></td>
+                <td class="num">30+ nights</td>
+                <td>Cleaning + Pet taxable</td>
+                <td>Airbnb &amp; Vrbo remit; Booking/Direct host-filed</td>
+                <td><a class="county-preset-link" href="index.html?demo=1&amp;preset=nashville_tn">Try Preset &rarr;</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Sevier County / Gatlinburg, TN <span class="county-region-tag">TN · Lodging</span></th>
+                <td class="num"><strong>3.0%</strong></td>
+                <td class="num">30+ nights</td>
+                <td>Cleaning + Pet taxable</td>
+                <td>Airbnb &amp; Vrbo remit; Direct host-filed</td>
+                <td><a class="county-preset-link" href="index.html?demo=1&amp;preset=sevier_gatlinburg_tn">Try Preset &rarr;</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Savannah, GA <span class="county-region-tag">GA · Hotel/Motel</span></th>
+                <td class="num"><strong>6.0%</strong></td>
+                <td class="num">30+ nights</td>
+                <td>Cleaning + Pet taxable</td>
+                <td>Airbnb remits; verify Vrbo &amp; Booking</td>
+                <td><a class="county-preset-link" href="index.html?demo=1&amp;preset=savannah_ga">Try Preset &rarr;</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Asheville / Buncombe County, NC <span class="county-region-tag">NC · Occupancy</span></th>
+                <td class="num"><strong>6.0%</strong></td>
+                <td class="num">90+ nights</td>
+                <td>Cleaning taxable; Pet exempt</td>
+                <td>Airbnb &amp; Vrbo remit; Direct host-filed</td>
+                <td><a class="county-preset-link" href="index.html?demo=1&amp;preset=buncombe_nc">Try Preset &rarr;</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Dare County / Outer Banks, NC <span class="county-region-tag">NC · Occupancy</span></th>
+                <td class="num"><strong>6.0%</strong></td>
+                <td class="num">90+ nights</td>
+                <td>Cleaning taxable; Pet exempt</td>
+                <td>Airbnb &amp; Vrbo remit; Direct host-filed</td>
+                <td><a class="county-preset-link" href="index.html?demo=1&amp;preset=dare_obx_nc">Try Preset &rarr;</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Charleston, SC <span class="county-region-tag">SC · Accomm</span></th>
+                <td class="num"><strong>2.0%</strong></td>
+                <td class="num">90+ nights</td>
+                <td>Cleaning + Pet taxable</td>
+                <td>Airbnb &amp; Vrbo remit; Direct host-filed</td>
+                <td><a class="county-preset-link" href="index.html?demo=1&amp;preset=charleston_sc">Try Preset &rarr;</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Myrtle Beach, SC <span class="county-region-tag">SC · Accomm</span></th>
+                <td class="num"><strong>2.5%</strong></td>
+                <td class="num">90+ nights</td>
+                <td>Cleaning + Pet taxable</td>
+                <td>Airbnb &amp; Vrbo remit; Direct host-filed</td>
+                <td><a class="county-preset-link" href="index.html?demo=1&amp;preset=myrtle_beach_sc">Try Preset &rarr;</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Maui County, HI <span class="county-region-tag">HI · MCTAT</span></th>
+                <td class="num"><strong>3.0%</strong></td>
+                <td class="num">180+ nights</td>
+                <td>Cleaning + Pet taxable</td>
+                <td>Host direct filing (verify TAT &amp; GET separately)</td>
+                <td><a class="county-preset-link" href="index.html?demo=1&amp;preset=maui_hi">Try Preset &rarr;</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="guide-callout">
+          <strong>Need a different US city or county?</strong> BedTaxCSV supports any custom rate (like <code>8.375%</code>), any night exemption threshold,
+          and reusable JSON rule profiles you can save once and reload every quarter.
+        </div>
+      </section>
+
+      <!-- HOW-TO 3 STEPS -->
+      <section class="guide-section-card">
+        <h2>How to Calculate Your Exact County Bed Tax in 3 Minutes</h2>
+        <p>
+          Instead of wrestling with fragile spreadsheet formulas every January, April, July, and October, follow the exact 3-step workflow used by independent hosts and STR bookkeepers:
+        </p>
+        <ol class="guide-steps-list">
+          <li class="guide-step-item">
+            <span class="guide-step-num" aria-hidden="true">1</span>
+            <div class="guide-step-body">
+              <h3>Export your raw Airbnb, Vrbo, and Booking.com CSVs</h3>
+              <p>Download your reservation or transaction history CSVs for the filing month or quarter. Drop all files into BedTaxCSV at once — bank Payout summary rows and $0 cancellations are excluded automatically.</p>
+            </div>
+          </li>
+          <li class="guide-step-item">
+            <span class="guide-step-num" aria-hidden="true">2</span>
+            <div class="guide-step-body">
+              <h3>Select your county preset (or enter your 4 local rules)</h3>
+              <p>Pick your county from the 20 built-in presets or dial in your exact local rate, cleaning/pet fee taxability, long-term stay threshold, and which platforms already remit local TOT on your behalf.</p>
+            </div>
+          </li>
+          <li class="guide-step-item">
+            <span class="guide-step-num" aria-hidden="true">3</span>
+            <div class="guide-step-body">
+              <h3>Copy the 4-line county return into your tax portal</h3>
+              <p>Every stay spanning month boundaries (like Dec 28 &rarr; Jan 4) is split night-by-night with zero cent drift. Copy Lines 1–4 directly into GovOS, MuniServices, Avenu, or your county PDF return — or export an audit-ready PDF &amp; Excel sheet.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- REGIONAL GOTCHAS -->
+      <section class="guide-section-card">
+        <h2>4 Regional County Tax Traps That Trip Up US Hosts</h2>
+        <ul class="guide-list">
+          <li><strong>California 29-Night vs. 30-Night Rule:</strong> Most California counties exempt stays of <strong>30+ nights</strong>, but cities like <strong>Palm Springs</strong> draw the line at <strong>29+ nights</strong> (taxing stays up to 28 nights). Always verify your city’s exact cutoff before filing Line 2.</li>
+          <li><strong>Florida County TDT (181-Night Rule):</strong> Florida counties like Miami-Dade, Osceola (Kissimmee), and Okaloosa (Destin) exempt leases longer than <strong>6 months (181+ nights)</strong> — meaning 30-day snowbird stays are still taxable. Also verify whether Vrbo remits your specific county’s local Tourist Development Tax, not just Florida state sales tax.</li>
+          <li><strong>North &amp; South Carolina 90-Day Threshold:</strong> Asheville (Buncombe County), Outer Banks (Dare County), Charleston, and Myrtle Beach treat stays under <strong>90 consecutive days</strong> as transient. In several NC counties, optional pet fees may be exempt while mandatory cleaning fees stay taxable.</li>
+          <li><strong>Maui County MCTAT Direct Filing:</strong> Unlike mainland jurisdictions where Airbnb remits local tax automatically, Hawaii hosts commonly file county <strong>Maui County Transient Accommodations Tax (MCTAT 3.0%)</strong> directly alongside state TAT filings.</li>
+        </ul>
+      </section>
+
+      <!-- CTA CARD -->
+      <section class="guide-cta-card">
+        <p class="eyebrow">100% BROWSER-LOCAL · ZERO FILE UPLOADS</p>
+        <h2>Ready to Reconcile Your County Occupancy Tax?</h2>
+        <p>
+          Try the live 3-platform Q4 sample right now, or drop your own Airbnb, Vrbo, and Booking.com CSVs to get your exact 4-line municipal return in 60 seconds.
+        </p>
+        <div class="guide-hero-actions" style="justify-content:center;">
+          <a href="index.html?demo=1" class="btn btn-primary btn-lg">Open Interactive Q4 Demo</a>
+          <a href="index.html#workspace-setup" class="btn btn-outline btn-lg">Drop Your CSVs Free</a>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="guide-section-card">
+        <h2>Frequently Asked Questions</h2>
+        <dl class="guide-faq-grid">
+          <div class="guide-faq-item">
+            <dt>Are cleaning fees and pet fees included in US county occupancy tax?</dt>
+            <dd>
+              In most US vacation rental counties, mandatory cleaning fees are taxed as part of gross accommodation receipts. Pet fee rules vary by city and county — for example, Buncombe County and Dare County in North Carolina commonly exempt optional pet fees. BedTaxCSV includes one-click toggles for both fees.
+            </dd>
+          </div>
+          <div class="guide-faq-item">
+            <dt>How many consecutive nights make a short-term rental stay tax-exempt?</dt>
+            <dd>
+              Common thresholds are <strong>30+ nights</strong> (most CA, TX, CO, AZ, and TN cities), <strong>29+ nights</strong> (Palm Springs, CA), <strong>90+ nights</strong> (NC and SC counties), and <strong>180–181+ nights</strong> (HI and FL counties). BedTaxCSV checks total reservation length before splitting cross-month stays so long-term stays never get taxed by mistake.
+            </dd>
+          </div>
+          <div class="guide-faq-item">
+            <dt>What if my US county isn’t listed among the 20 built-in presets?</dt>
+            <dd>
+              BedTaxCSV works for every US municipality. Type your county name, tax rate, exemption threshold, and facilitator checkboxes into Step 2, then click <strong>Save Rules</strong> to download a reusable profile for future months and quarters.
+            </dd>
+          </div>
+          <div class="guide-faq-item">
+            <dt>Are my guest spreadsheets uploaded to a cloud server?</dt>
+            <dd>
+              Never. BedTaxCSV processes every CSV strictly inside your local browser with zero uploads and no login required. Your guest names, stay dates, and payouts stay on your own device.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- RELATED HOST GUIDES -->
+      <section class="related-guides-section" aria-labelledby="related-guides-title">
+        <h2 id="related-guides-title" class="related-guides-heading">More US Short-Term Rental Tax Filing Guides</h2>
+        <div class="related-guides-grid">
+          <a href="airbnb-vrbo-cross-month-occupancy-tax-split.html" class="related-guide-card">
+            <span class="related-guide-tag">Cross-Month</span>
+            <strong>How to Split Dec 28 – Jan 4 Stays Across Quarters</strong>
+            <span class="related-guide-desc">Prorate cross-month reservations night-by-night across Q4 and Q1 returns with zero 1-cent rounding drift.</span>
+          </a>
+          <a href="vrbo-booking-com-tot-tax-reconciliation.html" class="related-guide-card">
+            <span class="related-guide-tag">Multi-Channel</span>
+            <strong>Reconcile Vrbo, Airbnb &amp; Booking.com Without Double-Paying</strong>
+            <span class="related-guide-desc">Deduct Airbnb-remitted tax cleanly on Line 3 while catching uncollected Vrbo and Booking.com stays.</span>
+          </a>
+          <a href="zero-dollar-occupancy-tax-filing-proof.html" class="related-guide-card">
+            <span class="related-guide-tag">Zero Returns</span>
+            <strong>How to File a $0 Occupancy Tax Return When Airbnb Remits</strong>
+            <span class="related-guide-desc">Avoid $50–$250 failure-to-file penalties with proper Line 1–4 zero-filing audit documentation.</span>
+          </a>
+        </div>
+      </section>
+    </article>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p><strong>BedTaxCSV</strong> — Zero-Upload Occupancy Tax Reconciliation Utility. 100% browser-local — your guest files never leave your device.</p>
+        <nav class="footer-guides-nav" aria-label="Host occupancy tax guides">
+          <a href="index.html">Main Reconciler App</a>
+          <span aria-hidden="true">·</span>
+          <a href="airbnb-occupancy-tax-calculator-by-county.html" aria-current="page">20-County TOT/HOT Calculator</a>
+          <span aria-hidden="true">·</span>
+          <a href="airbnb-vrbo-cross-month-occupancy-tax-split.html">Cross-Month Dec/Jan Split</a>
+          <span aria-hidden="true">·</span>
+          <a href="vrbo-booking-com-tot-tax-reconciliation.html">Vrbo + Airbnb + Booking Reconciliation</a>
+          <span aria-hidden="true">·</span>
+          <a href="zero-dollar-occupancy-tax-filing-proof.html">$0 Occupancy Tax Filing Proof</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/Santoro-Capital-UG/bedtaxcsv" target="_blank" rel="noopener noreferrer">GitHub Open Source</a>
+        </nav>
+        <p class="muted">Calculation &amp; reconciliation aid — not official tax advice. Not affiliated with Airbnb, Vrbo, or Booking.com.</p>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

@@ -7,10 +7,19 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
   <meta name="description" content="How US Airbnb, Vrbo, and Booking.com hosts split cross-month reservations (Dec 28 – Jan 4) across calendar quarters for municipal TOT / HOT occupancy tax filings with zero penny drift.">
   <link rel="canonical" href="https://santoro-capital-ug.github.io/bedtaxcsv/airbnb-vrbo-cross-month-occupancy-tax-split.html">
+  <meta property="og:site_name" content="BedTaxCSV">
   <meta property="og:title" content="How to Split Cross-Month Stays (Dec 28 – Jan 4) for Occupancy Tax | BedTaxCSV">
-  <meta property="og:description" content="Why Airbnb and Vrbo export one lump sum, why counties require occupied-night splits across Dec & Jan, and how to balance your TOT/HOT return to the exact cent.">
+  <meta property="og:description" content="Why Airbnb and Vrbo export one lump sum, why counties require occupied-night splits across Dec &amp; Jan, and how to balance your TOT/HOT return to the exact cent.">
   <meta property="og:url" content="https://santoro-capital-ug.github.io/bedtaxcsv/airbnb-vrbo-cross-month-occupancy-tax-split.html">
   <meta property="og:type" content="article">
+  <meta property="og:image" content="https://santoro-capital-ug.github.io/bedtaxcsv/assets/og-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="BedTaxCSV — File Airbnb and Vrbo Bed Tax in 60 seconds without double-paying">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How to Split Cross-Month Stays (Dec 28 – Jan 4) for Occupancy Tax | BedTaxCSV">
+  <meta name="twitter:description" content="Why Airbnb and Vrbo export one lump sum, why counties require occupied-night splits across Dec &amp; Jan, and how to balance your TOT/HOT return to the exact cent.">
+  <meta name="twitter:image" content="https://santoro-capital-ug.github.io/bedtaxcsv/assets/og-card.png">
   <title>How to Split Cross-Month Stays (Dec 28 – Jan 4) for Occupancy Tax (TOT/HOT) | BedTaxCSV</title>
   <script type="application/ld+json">
   {
@@ -83,8 +92,9 @@
 
       <nav class="topbar-nav" aria-label="Primary navigation">
         <a href="index.html" class="nav-link">Reconciler App</a>
-        <a href="airbnb-vrbo-cross-month-occupancy-tax-split.html" class="nav-link" aria-current="page">Cross-Month Guide</a>
-        <a href="index.html#pricing-plans" class="nav-link">Pricing</a>
+        <a href="airbnb-occupancy-tax-calculator-by-county.html" class="nav-link">20-County Rates</a>
+        <a href="vrbo-booking-com-tot-tax-reconciliation.html" class="nav-link">Multi-OTA Guide</a>
+        <a href="zero-dollar-occupancy-tax-filing-proof.html" class="nav-link">$0 Filing Proof</a>
       </nav>
 
       <div class="topbar-badges">
@@ -350,12 +360,45 @@
           </div>
         </dl>
       </section>
+      <!-- RELATED HOST GUIDES -->
+      <section class="related-guides-section" aria-labelledby="related-guides-title">
+        <h2 id="related-guides-title" class="related-guides-heading">More US Short-Term Rental Tax Filing Guides</h2>
+        <div class="related-guides-grid">
+          <a href="airbnb-occupancy-tax-calculator-by-county.html" class="related-guide-card">
+            <span class="related-guide-tag">20 US Counties</span>
+            <strong>Airbnb &amp; Vrbo Occupancy Tax Calculator by County</strong>
+            <span class="related-guide-desc">Compare TOT/HOT/TDT rates, exemption thresholds, and facilitator rules across 20 top US STR counties.</span>
+          </a>
+          <a href="vrbo-booking-com-tot-tax-reconciliation.html" class="related-guide-card">
+            <span class="related-guide-tag">Multi-Channel</span>
+            <strong>Reconcile Vrbo, Airbnb &amp; Booking.com Without Double-Paying</strong>
+            <span class="related-guide-desc">Use the 4-line county worksheet to deduct Airbnb-remitted tax and catch uncollected Vrbo/Booking stays.</span>
+          </a>
+          <a href="zero-dollar-occupancy-tax-filing-proof.html" class="related-guide-card">
+            <span class="related-guide-tag">Zero Returns</span>
+            <strong>How to File a $0 Occupancy Tax Return When Airbnb Remits</strong>
+            <span class="related-guide-desc">Avoid $50–$250 late-filing penalties with audit-ready Line 1–4 zero-filing documentation.</span>
+          </a>
+        </div>
+      </section>
     </article>
 
     <footer class="site-footer">
       <div class="footer-inner">
         <p><strong>BedTaxCSV</strong> — Zero-Upload Occupancy Tax Reconciliation Utility. 100% browser-local — your guest files never leave your device.</p>
-        <p><a href="index.html">Main Reconciler App</a> · <a href="index.html?demo=1">Interactive Q4 Demo</a> · <a href="https://github.com/Santoro-Capital-UG/bedtaxcsv" target="_blank" rel="noopener noreferrer">GitHub Open Source</a></p>
+        <nav class="footer-guides-nav" aria-label="Host occupancy tax guides">
+          <a href="index.html">Main Reconciler App</a>
+          <span aria-hidden="true">·</span>
+          <a href="airbnb-occupancy-tax-calculator-by-county.html">20-County TOT/HOT Calculator</a>
+          <span aria-hidden="true">·</span>
+          <a href="airbnb-vrbo-cross-month-occupancy-tax-split.html" aria-current="page">Cross-Month Dec/Jan Split</a>
+          <span aria-hidden="true">·</span>
+          <a href="vrbo-booking-com-tot-tax-reconciliation.html">Vrbo + Airbnb + Booking Reconciliation</a>
+          <span aria-hidden="true">·</span>
+          <a href="zero-dollar-occupancy-tax-filing-proof.html">$0 Occupancy Tax Filing Proof</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/Santoro-Capital-UG/bedtaxcsv" target="_blank" rel="noopener noreferrer">GitHub Open Source</a>
+        </nav>
         <p class="muted">Calculation &amp; reconciliation aid — not official tax advice. Not affiliated with Airbnb, Vrbo, or Booking.com.</p>
       </div>
     </footer>

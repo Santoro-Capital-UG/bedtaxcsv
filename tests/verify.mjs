@@ -392,34 +392,72 @@ await test('WebCrypto Ed25519 license gate accepts genuine Demo Pro key and reje
   assert.equal(malformedRes.valid, false);
 });
 
-// 10. Zero-Upload CSP, Zero-CDN, Zero-fetch(), Accessibility, Sitemap & Strict Anonymity Check
+// 10. Zero-Upload CSP, Zero-CDN, Zero-fetch(), Accessibility, Social Cards, SEO Guides, Sitemap & Strict Anonymity Check
 await test('Strict Zero-Upload CSP, zero fetch(), zero external CDNs, accessible <dialog closedby="any"> & anonymity', async () => {
   const html = fs.readFileSync(path.join(SITE_DIR, 'index.html'), 'utf8');
-  assert.ok(
-    html.includes(`<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">`),
-    'Exact Zero-Upload CSP meta tag missing from index.html'
-  );
+  const exactCsp = `<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">`;
+  const ogImgUrl = 'https://santoro-capital-ug.github.io/bedtaxcsv/assets/og-card.png';
+
+  assert.ok(html.includes(exactCsp), 'Exact Zero-Upload CSP meta tag missing from index.html');
   assert.ok(html.includes('<meta name="color-scheme" content="light dark">'), 'Missing color-scheme meta tag in index.html');
   assert.ok(html.includes('closedby="any"'), 'Missing <dialog closedby="any"> attribute');
   assert.ok(html.includes('Calculation &amp; reconciliation aid — not official tax advice.'), 'Missing tax disclaimer in index.html');
 
-  // SEO Page check
-  const seoHtmlPath = path.join(SITE_DIR, 'airbnb-vrbo-cross-month-occupancy-tax-split.html');
-  assert.ok(fs.existsSync(seoHtmlPath), 'Missing SEO page airbnb-vrbo-cross-month-occupancy-tax-split.html');
-  const seoHtml = fs.readFileSync(seoHtmlPath, 'utf8');
-  assert.ok(
-    seoHtml.includes(`<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">`),
-    'Exact Zero-Upload CSP meta tag missing from SEO page'
-  );
-  assert.ok(seoHtml.includes('<meta name="color-scheme" content="light dark">'), 'Missing color-scheme meta tag in SEO page');
-  assert.ok(seoHtml.includes('Calculation &amp; reconciliation aid — not official tax advice.'), 'Missing tax disclaimer in SEO page');
+  // Verify OG social share card asset exists locally
+  const ogCardPath = path.join(SITE_DIR, 'assets', 'og-card.png');
+  assert.ok(fs.existsSync(ogCardPath) && fs.statSync(ogCardPath).size > 50000, 'Missing site/assets/og-card.png');
 
-  // Sitemap & Robots check
+  // Verify index.html + ALL 4 SEO guide pages for CSP, OG/Twitter large image tags, color-scheme & legal disclaimer
+  const allHtmlPages = [
+    'index.html',
+    'airbnb-vrbo-cross-month-occupancy-tax-split.html',
+    'airbnb-occupancy-tax-calculator-by-county.html',
+    'vrbo-booking-com-tot-tax-reconciliation.html',
+    'zero-dollar-occupancy-tax-filing-proof.html',
+  ];
+
+  for (const pageName of allHtmlPages) {
+    const pagePath = path.join(SITE_DIR, pageName);
+    assert.ok(fs.existsSync(pagePath), `Missing HTML page ${pageName}`);
+    const pageHtml = fs.readFileSync(pagePath, 'utf8');
+    assert.ok(pageHtml.includes(exactCsp), `Exact Zero-Upload CSP meta tag missing from ${pageName}`);
+    assert.ok(pageHtml.includes('<meta name="color-scheme" content="light dark">'), `Missing color-scheme meta tag in ${pageName}`);
+    assert.ok(pageHtml.includes('Calculation &amp; reconciliation aid — not official tax advice.'), `Missing tax disclaimer in ${pageName}`);
+    assert.ok(pageHtml.includes(`<meta property="og:image" content="${ogImgUrl}">`), `Missing og:image tag in ${pageName}`);
+    assert.ok(pageHtml.includes('<meta property="og:image:width" content="1280">'), `Missing og:image:width=1280 in ${pageName}`);
+    assert.ok(pageHtml.includes('<meta property="og:image:height" content="720">'), `Missing og:image:height=720 in ${pageName}`);
+    assert.ok(pageHtml.includes('<meta name="twitter:card" content="summary_large_image">'), `Missing twitter:card=summary_large_image in ${pageName}`);
+    assert.ok(pageHtml.includes(`<meta name="twitter:image" content="${ogImgUrl}">`), `Missing twitter:image tag in ${pageName}`);
+  }
+
+  // Verify new SEO pages have JSON-LD FAQPage + HowTo & direct CTA to index.html?demo=1
+  const newSeoPages = [
+    'airbnb-occupancy-tax-calculator-by-county.html',
+    'vrbo-booking-com-tot-tax-reconciliation.html',
+    'zero-dollar-occupancy-tax-filing-proof.html',
+  ];
+  for (const seoName of newSeoPages) {
+    const seoHtml = fs.readFileSync(path.join(SITE_DIR, seoName), 'utf8');
+    assert.ok(seoHtml.includes('"@type": "FAQPage"'), `Missing FAQPage JSON-LD in ${seoName}`);
+    assert.ok(seoHtml.includes('"@type": "HowTo"'), `Missing HowTo JSON-LD in ${seoName}`);
+    assert.ok(seoHtml.includes('index.html?demo=1'), `Missing index.html?demo=1 CTA in ${seoName}`);
+  }
+
+  // Sitemap, Robots & llms.txt check (all 5 public URLs)
   const sitemapPath = path.join(SITE_DIR, 'sitemap.xml');
   assert.ok(fs.existsSync(sitemapPath), 'Missing sitemap.xml');
   const sitemapContent = fs.readFileSync(sitemapPath, 'utf8');
-  assert.ok(sitemapContent.includes('https://santoro-capital-ug.github.io/bedtaxcsv/'), 'Missing base URL in sitemap.xml');
-  assert.ok(sitemapContent.includes('airbnb-vrbo-cross-month-occupancy-tax-split.html'), 'Missing SEO URL in sitemap.xml');
+  assert.ok(sitemapContent.includes('https://santoro-capital-ug.github.io/bedtaxcsv/</loc>'), 'Missing base URL in sitemap.xml');
+  for (const guide of allHtmlPages.slice(1)) {
+    assert.ok(sitemapContent.includes(`https://santoro-capital-ug.github.io/bedtaxcsv/${guide}</loc>`), `Missing ${guide} in sitemap.xml`);
+  }
+
+  const llmsPath = path.join(SITE_DIR, 'llms.txt');
+  assert.ok(fs.existsSync(llmsPath), 'Missing llms.txt');
+  const llmsContent = fs.readFileSync(llmsPath, 'utf8');
+  for (const guide of allHtmlPages.slice(1)) {
+    assert.ok(llmsContent.includes(guide), `Missing ${guide} citation in llms.txt`);
+  }
 
   const robotsPath = path.join(SITE_DIR, 'robots.txt');
   assert.ok(fs.existsSync(robotsPath), 'Missing robots.txt');
@@ -427,14 +465,14 @@ await test('Strict Zero-Upload CSP, zero fetch(), zero external CDNs, accessible
   assert.ok(robotsContent.includes('Sitemap: https://santoro-capital-ug.github.io/bedtaxcsv/sitemap.xml'), 'Missing sitemap directive in robots.txt');
 
   const siteFiles = [
-    'index.html',
+    ...allHtmlPages,
     'styles.css',
     'core.js',
     'app.js',
     'samples_bundle.js',
-    'airbnb-vrbo-cross-month-occupancy-tax-split.html',
     'sitemap.xml',
     'robots.txt',
+    'llms.txt',
   ];
 
   const isAllowedUrl = (u) =>
@@ -453,6 +491,7 @@ await test('Strict Zero-Upload CSP, zero fetch(), zero external CDNs, accessible
     assert.equal(/\bXMLHttpRequest\b|\bWebSocket\b|\bsendBeacon\b|\bEventSource\b/.test(content), false, `Forbidden network API found in ${fname}`);
     assert.equal(/<script[^>]+src=["']https?:\/\//i.test(content), false, `External script CDN tag found in ${fname}`);
     assert.equal(/<link[^>]+rel=["']stylesheet["'][^>]+href=["']https?:\/\//i.test(content), false, `External stylesheet CDN tag found in ${fname}`);
+    assert.equal(/BEGIN PRIVATE KEY|BTXPRO-[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{30,}/.test(content), false, `Secret or live Pro key leaked in ${fname}`);
 
     const urls = content.match(/https?:\/\/[^\s"'<>]+/gi) || [];
     const forbiddenUrls = urls.filter((u) => !isAllowedUrl(u));

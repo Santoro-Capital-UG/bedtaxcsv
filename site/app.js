@@ -5,6 +5,7 @@ import {
   formatCents,
   generateFilingPdf,
   generateFilingXlsx,
+  monthToQuarter,
   normalizeBookingsFromCsv,
   parseConfigProfile,
   reconcileOccupancyTax,
@@ -42,6 +43,8 @@ const MAPPER_FIELD_DEFS = [
   { key: 'rowType', label: 'Transaction / Row Type' },
 ];
 
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
 const state = {
   files: [], // [{ id, filename, rawText, platformOverride, mappingOverride, parsed }]
   config: loadSavedConfig(),
@@ -55,12 +58,13 @@ let fileCounter = 1;
 let toastTimer = null;
 
 // ---------------------------------------------------------------------------
-// DOM Helpers
+// DOM & Formatting Helpers
 // ---------------------------------------------------------------------------
 const $ = (id) => document.getElementById(id);
 
 function showToast(msg) {
   const el = $('toast');
+  if (!el) return;
   el.textContent = msg;
   el.hidden = false;
   clearTimeout(toastTimer);
@@ -75,6 +79,30 @@ function escapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function formatShortIsoDate(iso) {
+  const parts = String(iso || '').split('-');
+  if (parts.length !== 3) return iso || '';
+  const m = Number.parseInt(parts[1], 10);
+  const d = Number.parseInt(parts[2], 10);
+  const mon = SHORT_MONTHS[m - 1] || parts[1];
+  return `${mon} ${d}`;
+}
+
+function formatShortMonth(ym) {
+  const parts = String(ym || '').split('-');
+  if (parts.length !== 2) return ym || '';
+  const m = Number.parseInt(parts[1], 10);
+  const mon = SHORT_MONTHS[m - 1] || parts[1];
+  return `${mon} '${parts[0].slice(-2)}`;
+}
+
+function formatMonthOnly(ym) {
+  const parts = String(ym || '').split('-');
+  if (parts.length !== 2) return ym || '';
+  const m = Number.parseInt(parts[1], 10);
+  return SHORT_MONTHS[m - 1] || parts[1];
 }
 
 function loadSavedConfig() {
@@ -126,7 +154,7 @@ function wireDialogBackdropFallback(dialogEl) {
 }
 
 // ---------------------------------------------------------------------------
-// Theme Switcher (respects OS prefers-color-scheme by default)
+// Theme Switcher (Light-first Coastal Hospitality default)
 // ---------------------------------------------------------------------------
 function initTheme() {
   try {
@@ -212,13 +240,47 @@ function openProDialog(reasonMsg = '') {
 }
 
 // ---------------------------------------------------------------------------
-// Config Form Sync
+// Config Form Sync (20 Real US STR Municipality Presets Grouped by State)
 // ---------------------------------------------------------------------------
+function findMatchingPresetId(config) {
+  for (const p of JURISDICTION_PRESETS) {
+    const c = sanitizeConfig(p.config);
+    if (
+      c.jurisdictionName === config.jurisdictionName &&
+      c.taxRatePercent === config.taxRatePercent &&
+      c.cleaningFeeTaxable === config.cleaningFeeTaxable &&
+      c.petFeeTaxable === config.petFeeTaxable &&
+      c.longTermMinNights === config.longTermMinNights &&
+      c.facilitators.airbnb === config.facilitators.airbnb &&
+      c.facilitators.vrbo === config.facilitators.vrbo &&
+      c.facilitators.booking === config.facilitators.booking &&
+      c.facilitators.direct === config.facilitators.direct
+    ) {
+      return p.id;
+    }
+  }
+  return 'custom';
+}
+
 function populatePresets() {
   const sel = $('preset-select');
-  sel.innerHTML = JURISDICTION_PRESETS.map(
-    (p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.label)}</option>`
-  ).join('') + '<option value="custom">Custom Configuration</option>';
+  const groups = new Map();
+  for (const p of JURISDICTION_PRESETS) {
+    const grp = p.group || 'United States';
+    if (!groups.has(grp)) groups.set(grp, []);
+    groups.get(grp).push(p);
+  }
+
+  let html = '';
+  for (const [groupName, presets] of groups.entries()) {
+    const options = presets
+      .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.label)}</option>`)
+      .join('');
+    html += `<optgroup label="${escapeHtml(groupName)} (${presets.length})">${options}</optgroup>`;
+  }
+  html += '<optgroup label="Custom"><option value="custom">Custom Configuration</option></optgroup>';
+  sel.innerHTML = html;
+  sel.value = findMatchingPresetId(state.config);
 }
 
 function writeConfigToForm() {
@@ -263,7 +325,7 @@ function readConfigFromForm() {
 // ---------------------------------------------------------------------------
 // CSV File Ingestion & Column Mapper
 // ---------------------------------------------------------------------------
-function addCsvText(filename, rawText, { openMapperIfNeeded = true } = {}) {
+function addCsvText(filename, rawText, { openMapperIfNeeded = true, render = true } = {}) {
   const parsed = normalizeBookingsFromCsv({ text: rawText, filename });
   const item = {
     id: `f${fileCounter++}`,
@@ -280,9 +342,46 @@ function addCsvText(filename, rawText, { openMapperIfNeeded = true } = {}) {
   } else {
     state.files.push(item);
   }
-  recomputeAndRender({ autoSelectPeriod: true });
+  if (render) {
+    recomputeAndRender({ autoSelectPeriod: true });
+  }
   if (openMapperIfNeeded && parsed.needsManualMapping) {
     openMapperDialog(item.id);
+  }
+}
+
+function loadFullDemo({ resetToDefaultPreset = false, scrollToResults = true, instantScroll = false, silent = false } = {}) {
+  if (resetToDefaultPreset) {
+    state.config = sanitizeConfig(DEFAULT_CONFIG);
+    writeConfigToForm();
+    $('preset-select').value = 'monterey_ca';
+  }
+  state.periodFilter = '2026-12';
+  addCsvText('airbnb_q4_2026.csv', SAMPLE_CSVS['airbnb_q4_2026.csv'], { openMapperIfNeeded: false, render: false });
+  addCsvText('vrbo_q4_2026.csv', SAMPLE_CSVS['vrbo_q4_2026.csv'], { openMapperIfNeeded: false, render: false });
+  addCsvText('booking_q4_2026.csv', SAMPLE_CSVS['booking_q4_2026.csv'], { openMapperIfNeeded: false, render: false });
+  recomputeAndRender({ autoSelectPeriod: true });
+
+  if (!silent) {
+    showToast('Loaded Airbnb + Vrbo + Booking.com Q4 2026 sample datasets (Dec 2026 active).');
+  }
+
+  if (scrollToResults) {
+    const resultsEl = $('results-section');
+    if (resultsEl) {
+      const doScroll = () => {
+        const topbar = document.querySelector('.topbar');
+        const offset = (topbar ? topbar.getBoundingClientRect().height : 64) + 12;
+        const y = Math.max(0, Math.round(resultsEl.getBoundingClientRect().top + window.scrollY - offset));
+        window.scrollTo({ top: y, behavior: instantScroll ? 'instant' : 'smooth' });
+      };
+      if (instantScroll) {
+        doScroll();
+        requestAnimationFrame(doScroll);
+      } else {
+        requestAnimationFrame(doScroll);
+      }
+    }
   }
 }
 
@@ -299,17 +398,14 @@ function openMapperDialog(fileId) {
     '<option value="-1">— Not Mapped —</option>' +
     p.headers.map((h, i) => `<option value="${i}">${escapeHtml(h)} (Col ${i + 1})</option>`).join('');
 
-  $('mapper-fields-grid').innerHTML = MAPPER_FIELD_DEFS.map((def) => {
-    const curVal = p.mapping[def.key] ?? -1;
-    return `
+  $('mapper-fields-grid').innerHTML = MAPPER_FIELD_DEFS.map((def) => `
       <label class="field">
         <span>${escapeHtml(def.label)}</span>
         <select data-map-field="${def.key}" ${def.required ? 'required' : ''}>
           ${optionsHtml}
         </select>
       </label>
-    `;
-  }).join('');
+    `).join('');
 
   MAPPER_FIELD_DEFS.forEach((def) => {
     const sel = $('mapper-fields-grid').querySelector(`select[data-map-field="${def.key}"]`);
@@ -332,21 +428,25 @@ function openMapperDialog(fileId) {
 function renderFileList() {
   const list = $('file-list');
   const clearBtn = $('btn-clear-files');
+  const autoSummary = $('step1-autosummary');
   if (state.files.length === 0) {
     clearBtn.hidden = true;
+    if (autoSummary) autoSummary.hidden = false;
     list.innerHTML =
       '<p class="empty-hint">No CSV files loaded yet. Drop your exports above or click <strong>Try Sample Q4 Filing (3 CSVs)</strong> to inspect a live reconciliation.</p>';
     return;
   }
   clearBtn.hidden = false;
+  if (autoSummary) autoSummary.hidden = true;
   list.innerHTML = state.files
     .map((f) => {
       const p = f.parsed;
       const plat = p.platform;
       const badgeCls = `plat-badge plat-${plat}`;
+      const bookingWord = p.bookings.length === 1 ? 'active booking' : 'active bookings';
       const statusText = p.needsManualMapping
         ? 'Needs column mapping'
-        : `${p.bookings.length} active booking(s) · ${p.ignoredRows.length} excluded`;
+        : `${p.bookings.length} ${bookingWord} · ${p.ignoredRows.length} excluded`;
       return `
         <div class="file-item ${p.needsManualMapping ? 'needs-map' : ''}">
           <div class="file-meta">
@@ -383,6 +483,7 @@ function recomputeAndRender({ autoSelectPeriod = false } = {}) {
   renderPeriodPills(state.report);
   renderWarnings(state.report);
   renderFilingSummary(state.report);
+  renderCrossMonthTimeline(state.report);
   renderTables(state.report);
 }
 
@@ -399,19 +500,36 @@ function renderPeriodPills(report) {
         `<button type="button" class="period-pill ${report.periodFilter === opt.id ? 'active' : ''}" data-period="${escapeHtml(opt.id)}">${escapeHtml(opt.label)}</button>`
     )
     .join('');
+
+  const metaEl = $('results-context-meta');
+  if (metaEl) {
+    if (state.files.length > 0) {
+      const csvWord = state.files.length === 1 ? '1 CSV' : `${state.files.length} CSVs`;
+      const shortJuris = report.config.jurisdictionName.split('(')[0].trim();
+      metaEl.hidden = false;
+      metaEl.innerHTML = `${escapeHtml(csvWord)} · ${escapeHtml(shortJuris)} ${escapeHtml(report.config.taxRatePercent)}% · <a href="#workspace-setup" class="meta-edit-link">Edit Rules</a>`;
+    } else {
+      metaEl.hidden = true;
+      metaEl.textContent = '';
+    }
+  }
 }
 
 function renderWarnings(report) {
   const box = $('warnings-container');
   if (report.warnings.length === 0) {
     box.innerHTML = '';
+    box.className = 'warnings-stack';
     return;
   }
   const labels = { ok: 'Protected:', warn: 'Attention:', danger: 'Warning:', info: 'Audit Info:' };
+  const icons = { ok: '✓', warn: '!', danger: '⚠', info: 'i' };
+  const colsClass = report.warnings.length >= 2 ? 'warnings-stack warnings-grid' : 'warnings-stack';
+  box.className = colsClass;
   box.innerHTML = report.warnings
     .map(
       (w) =>
-        `<div class="alert alert-${escapeHtml(w.severity)}"><strong>${labels[w.severity] || 'Note:'}</strong><span>${escapeHtml(w.message)}</span></div>`
+        `<div class="alert alert-${escapeHtml(w.severity)}"><span class="alert-icon" aria-hidden="true">${icons[w.severity] || 'i'}</span><div class="alert-body"><strong>${labels[w.severity] || 'Note:'}</strong> ${escapeHtml(w.message)}</div></div>`
     )
     .join('');
 }
@@ -420,12 +538,35 @@ function renderFilingSummary(report) {
   const s = report.summary;
   const cur = report.config.currency;
   const fmt = (c) => formatCents(c, cur);
+  const hasData = report.allSlices.length > 0;
 
   const periodTxt = report.periodFilter === 'ALL' ? 'All Loaded Periods' : `Period ${report.periodFilter}`;
   $('filing-heading').textContent = `Municipal Filing Summary — ${periodTxt}`;
   const nightsLabel = s.totalPeriodNights === 1 ? '1 occupied night' : `${s.totalPeriodNights} occupied nights`;
   const staysLabel = s.periodSlicesCount === 1 ? '1 stay' : `${s.periodSlicesCount} stays`;
   $('filing-sub').textContent = `${report.config.jurisdictionName} · ${report.config.propertyName || 'All Units'} · ${nightsLabel} across ${staysLabel}`;
+
+  const auditPill = $('audit-balanced-pill');
+  if (auditPill) {
+    auditPill.hidden = !hasData;
+  }
+
+  const kpiStrip = $('kpi-strip');
+  if (kpiStrip) {
+    kpiStrip.hidden = !hasData;
+    if (hasData) {
+      const remittingPlatforms = report.platformSummaries.filter((p) => p.isFacilitator && p.facilitatorCents > 0n);
+      const remittedByLabel = remittingPlatforms.length === 1
+        ? `remitted by ${remittingPlatforms[0].label}`
+        : 'remitted by platform';
+      $('kpi-taxdue').textContent = fmt(s.taxDueCents);
+      $('kpi-rate-sub').textContent = `${report.config.taxRatePercent}% × ${fmt(s.line4NetTaxableCents)}`;
+      $('kpi-saved').textContent = fmt(s.facilitatorTaxRemittedEstCents);
+      $('kpi-saved-sub').textContent = `${fmt(s.line3FacilitatorCents)} ${remittedByLabel}`;
+      $('kpi-exempt').textContent = fmt(s.line2ExemptCents);
+      $('kpi-exempt-sub').textContent = `${report.config.longTermMinNights}+ night & fee exclusions`;
+    }
+  }
 
   $('meta-line1').textContent = `(${s.totalPeriodNights} prorated nights)`;
   $('val-line1').textContent = fmt(s.line1GrossCents);
@@ -445,8 +586,114 @@ function renderFilingSummary(report) {
 
   const exportActions = document.querySelector('.export-actions');
   if (exportActions) {
-    exportActions.classList.toggle('is-empty', report.allSlices.length === 0);
+    exportActions.classList.toggle('is-empty', !hasData);
   }
+}
+
+function isSplitInActivePeriod(period, periodFilter, idx) {
+  if (!periodFilter || periodFilter === 'ALL') {
+    return idx === 0;
+  }
+  if (periodFilter.includes('-Q')) {
+    return monthToQuarter(period) === periodFilter;
+  }
+  return period === periodFilter;
+}
+
+function renderCrossMonthTimeline(report) {
+  const container = $('cross-month-timeline');
+  const countBadge = $('timeline-count');
+  if (!container) return;
+
+  const conflicts = report.crossMonthConflicts || [];
+  if (countBadge) countBadge.textContent = String(conflicts.length);
+
+  if (conflicts.length === 0) {
+    container.innerHTML = `
+      <div class="timeline-empty">
+        <div class="timeline-empty-preview" aria-hidden="true">
+          <div class="preview-bar-row">
+            <span class="preview-bar-label">Dec 28 → Jan 4 (7 nights)</span>
+            <span class="preview-bar-amt mono">$2,275.00</span>
+          </div>
+          <div class="split-bar-track">
+            <div class="split-bar-seg seg-active" style="width: 57.1%">4n Dec</div>
+            <div class="split-bar-seg seg-adjacent" style="width: 42.9%">3n Jan</div>
+          </div>
+        </div>
+        <p class="muted">Drop reservation CSVs to visualize cross-month night splits, dollar allocations, and 30+ night exemptions automatically.</p>
+        <button type="button" id="btn-timeline-demo" data-trigger-demo="1" class="btn btn-outline btn-sm">Preview Q4 Multi-Platform Splits</button>
+      </div>
+    `;
+    return;
+  }
+
+  const cur = report.config.currency;
+  const fmt = (c) => formatCents(c, cur);
+
+  // Prioritize stays crossing into the active filing period, placing year-end NYE splits prominently at top
+  const sorted = [...conflicts].sort((a, b) => {
+    const aHasActive = a.splits.some((sp, idx) => isSplitInActivePeriod(sp.period, report.periodFilter, idx));
+    const bHasActive = b.splits.some((sp, idx) => isSplitInActivePeriod(sp.period, report.periodFilter, idx));
+    if (aHasActive !== bHasActive) return aHasActive ? -1 : 1;
+    return b.checkInIso.localeCompare(a.checkInIso);
+  });
+
+  container.innerHTML = sorted
+    .map((c) => {
+      const totalN = Math.max(1, c.totalNights);
+      const barSegmentsHtml = c.splits
+        .map((sp, idx) => {
+          const pct = Math.max(14, (sp.periodNights / totalN) * 100);
+          const active = isSplitInActivePeriod(sp.period, report.periodFilter, idx);
+          const segCls = active ? 'seg-active' : 'seg-adjacent';
+          const shortMon = formatMonthOnly(sp.period);
+          const title = `${sp.period}: ${sp.periodNights} night(s) — ${fmt(sp.grossCents)}`;
+          return `<div class="split-bar-seg ${segCls}" style="flex: ${pct.toFixed(2)} 1 0%" title="${escapeHtml(title)}">${sp.periodNights}n ${escapeHtml(shortMon)}</div>`;
+        })
+        .join('');
+
+      const pillsHtml = c.splits
+        .map((sp, idx) => {
+          const active = isSplitInActivePeriod(sp.period, report.periodFilter, idx);
+          const pillCls = active ? 'timeline-pill pill-active' : 'timeline-pill pill-adjacent';
+          return `
+            <button type="button" class="${pillCls}" data-jump-period="${escapeHtml(sp.period)}" title="Filter worksheet to ${escapeHtml(sp.period)}">
+              <span class="pill-month">${escapeHtml(formatShortMonth(sp.period))}</span>
+              <span class="pill-nights">${sp.periodNights}n</span>
+              <span class="pill-amt mono">${escapeHtml(fmt(sp.grossCents))}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      const statusChip = c.isLongTermExempt
+        ? `<span class="flag-chip ok">${c.totalNights}n Exempt</span>`
+        : `<span class="flag-chip info">${c.totalNights}n Split ✓</span>`;
+
+      return `
+        <div class="timeline-item">
+          <div class="timeline-item-head">
+            <div class="timeline-item-id">
+              <span class="plat-badge plat-${escapeHtml(c.platform)}">${escapeHtml(PLATFORM_LABELS[c.platform])}</span>
+              <strong class="timeline-dates">${escapeHtml(formatShortIsoDate(c.checkInIso))} &rarr; ${escapeHtml(formatShortIsoDate(c.checkOutIso))}</strong>
+              <span class="timeline-res mono">${escapeHtml(c.reservationId)}</span>
+            </div>
+            <div class="timeline-item-meta">
+              ${statusChip}
+              <span class="timeline-total mono">${escapeHtml(fmt(c.origGrossCents))}</span>
+            </div>
+          </div>
+          <div class="split-bar-track" role="img" aria-label="Night split for ${escapeHtml(c.reservationId)}: ${c.splits.map((sp) => `${sp.periodNights} nights in ${sp.period} (${fmt(sp.grossCents)})`).join(', ')}">
+            ${barSegmentsHtml}
+          </div>
+          <div class="timeline-pills-row">
+            ${pillsHtml}
+          </div>
+        </div>
+      `;
+    })
+    .join('');
 }
 
 function renderTables(report) {
@@ -467,14 +714,14 @@ function renderTables(report) {
         const splitsHtml = c.splits
           .map(
             (sp) =>
-              `<div><strong>${escapeHtml(sp.period)}</strong>: ${sp.periodNights}n → ${escapeHtml(fmt(sp.grossCents))} (Accomm ${escapeHtml(fmt(sp.accommodationCents))})</div>`
+              `<div><strong>${escapeHtml(sp.period)}</strong>: ${sp.periodNights}n &rarr; ${escapeHtml(fmt(sp.grossCents))} (Accomm ${escapeHtml(fmt(sp.accommodationCents))})</div>`
           )
           .join('');
         return `
           <tr>
             <td class="mono">${escapeHtml(c.reservationId)}</td>
             <td><span class="plat-badge plat-${c.platform}">${escapeHtml(PLATFORM_LABELS[c.platform])}</span></td>
-            <td class="mono">${escapeHtml(c.checkInIso)} → ${escapeHtml(c.checkOutIso)}</td>
+            <td class="mono">${escapeHtml(c.checkInIso)} &rarr; ${escapeHtml(c.checkOutIso)}</td>
             <td>${c.totalNights}n ${c.isLongTermExempt ? '<span class="flag-chip ok">LT Exempt</span>' : ''}</td>
             <td><div class="split-list">${splitsHtml}</div></td>
             <td class="num">${escapeHtml(fmt(c.origGrossCents))}</td>
@@ -524,7 +771,7 @@ function renderTables(report) {
             <td><span class="plat-badge plat-${sl.platform}">${escapeHtml(PLATFORM_LABELS[sl.platform])}</span></td>
             <td class="mono">${escapeHtml(sl.reservationId)}</td>
             <td>${escapeHtml(sl.guest)}</td>
-            <td class="mono">${escapeHtml(sl.checkIn.iso)} → ${escapeHtml(sl.checkOut.iso)}</td>
+            <td class="mono">${escapeHtml(sl.checkIn.iso)} &rarr; ${escapeHtml(sl.checkOut.iso)}</td>
             <td class="num">${sl.isRefund ? 'Adj' : `${sl.periodNights}/${sl.totalNights}`}</td>
             <td class="num">${escapeHtml(fmt(sl.grossCents))}</td>
             <td class="num">${escapeHtml(fmt(sl.exemptCents))}</td>
@@ -595,6 +842,19 @@ function handleExport(kind) {
 // ---------------------------------------------------------------------------
 // Wire All Event Listeners (Zero inline handlers, zero network requests)
 // ---------------------------------------------------------------------------
+function selectTab(target) {
+  document.querySelectorAll('.tab[data-tab]').forEach((b) => {
+    const active = b.getAttribute('data-tab') === target;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', String(active));
+    b.tabIndex = active ? 0 : -1;
+  });
+  ['cross-month', 'platforms', 'ledger', 'ignored'].forEach((panelKey) => {
+    const panel = $(`panel-${panelKey}`);
+    if (panel) panel.hidden = panelKey !== target;
+  });
+}
+
 function init() {
   initTheme();
   populatePresets();
@@ -612,10 +872,7 @@ function init() {
 
   // 1-Click Demo Loaders (bundled offline in samples_bundle.js — zero network calls)
   $('btn-demo-all').addEventListener('click', () => {
-    addCsvText('airbnb_q4_2026.csv', SAMPLE_CSVS['airbnb_q4_2026.csv'], { openMapperIfNeeded: false });
-    addCsvText('vrbo_q4_2026.csv', SAMPLE_CSVS['vrbo_q4_2026.csv'], { openMapperIfNeeded: false });
-    addCsvText('booking_q4_2026.csv', SAMPLE_CSVS['booking_q4_2026.csv'], { openMapperIfNeeded: false });
-    showToast('Loaded Airbnb + Vrbo + Booking.com Q4 2026 sample datasets (Dec 2026 active).');
+    loadFullDemo({ resetToDefaultPreset: false, scrollToResults: true, instantScroll: false });
   });
   $('btn-demo-airbnb').addEventListener('click', () => {
     addCsvText('airbnb_q4_2026.csv', SAMPLE_CSVS['airbnb_q4_2026.csv']);
@@ -629,6 +886,27 @@ function init() {
     addCsvText('booking_q4_2026.csv', SAMPLE_CSVS['booking_q4_2026.csv']);
     showToast('Added Booking.com Q4 2026 demo CSV.');
   });
+
+  // Cross-Month Timeline interactive clicks (jump to period OR trigger demo from empty state)
+  const timelineEl = $('cross-month-timeline');
+  if (timelineEl) {
+    timelineEl.addEventListener('click', (e) => {
+      const demoBtn = e.target.closest('[data-trigger-demo]');
+      if (demoBtn) {
+        loadFullDemo({ resetToDefaultPreset: false, scrollToResults: false });
+        return;
+      }
+      const periodBtn = e.target.closest('[data-jump-period]');
+      if (periodBtn) {
+        const nextPeriod = periodBtn.getAttribute('data-jump-period');
+        if (nextPeriod) {
+          state.periodFilter = nextPeriod;
+          recomputeAndRender();
+          showToast(`Focused filing worksheet on ${nextPeriod}.`);
+        }
+      }
+    });
+  }
 
   // File Input & Drag-and-Drop
   const readFileList = (fileList) => {
@@ -709,7 +987,7 @@ function init() {
     reader.onload = () => {
       try {
         state.config = parseConfigProfile(String(reader.result || ''));
-        $('preset-select').value = 'custom';
+        $('preset-select').value = findMatchingPresetId(state.config);
         writeConfigToForm();
         saveConfig();
         recomputeAndRender();
@@ -730,18 +1008,26 @@ function init() {
     recomputeAndRender();
   });
 
-  // Tabs
-  document.querySelectorAll('.tab[data-tab]').forEach((tabBtn) => {
+  // Tabs (Click + Keyboard Arrow Navigation per WAI-ARIA Tabs)
+  const tabBtns = Array.from(document.querySelectorAll('.tab[data-tab]'));
+  tabBtns.forEach((tabBtn, index) => {
+    tabBtn.tabIndex = index === 0 ? 0 : -1;
     tabBtn.addEventListener('click', () => {
-      const target = tabBtn.getAttribute('data-tab');
-      document.querySelectorAll('.tab[data-tab]').forEach((b) => {
-        const active = b.getAttribute('data-tab') === target;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-selected', String(active));
-      });
-      ['cross-month', 'platforms', 'ledger', 'ignored'].forEach((panelKey) => {
-        $(`panel-${panelKey}`).hidden = panelKey !== target;
-      });
+      selectTab(tabBtn.getAttribute('data-tab'));
+      tabBtn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+    tabBtn.addEventListener('keydown', (e) => {
+      let nextIdx = null;
+      if (e.key === 'ArrowRight') nextIdx = (index + 1) % tabBtns.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (index - 1 + tabBtns.length) % tabBtns.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = tabBtns.length - 1;
+      if (nextIdx !== null) {
+        e.preventDefault();
+        const nextBtn = tabBtns[nextIdx];
+        selectTab(nextBtn.getAttribute('data-tab'));
+        nextBtn.focus();
+      }
     });
   });
 
@@ -861,9 +1147,15 @@ function init() {
     renderLicenseStatus();
   });
 
-  // Initial render
+  // Initial render (and Flagship ?demo=1 auto-load)
   restoreSavedLicense();
-  recomputeAndRender();
+  const isDemoMode = new URLSearchParams(window.location.search).get('demo') === '1';
+  if (isDemoMode) {
+    document.body.classList.add('demo-focus');
+    loadFullDemo({ resetToDefaultPreset: true, scrollToResults: false, instantScroll: false, silent: true });
+  } else {
+    recomputeAndRender();
+  }
 }
 
 init();

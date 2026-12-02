@@ -25,19 +25,20 @@
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Any (Modern Web Browser)",
         "url": "https://santoro-capital-ug.github.io/bedtaxcsv/",
-        "description": "Zero-upload municipal occupancy tax (TOT / HOT) CSV reconciler for Airbnb, Vrbo, and Booking.com hosts. Features integer-exact cross-month night proration, 30-night exemption tracking, marketplace facilitator deductions, audit-ready PDF, and live-formula Excel generation.",
+        "description": "Zero-upload municipal occupancy tax (TOT / HOT) CSV reconciler for Airbnb, Vrbo, and Booking.com hosts. Features penny-exact cross-month night proration, 20 US STR county presets, 30-night exemption tracking, marketplace facilitator deductions, audit-ready PDF, and live-formula Excel generation.",
         "offers": {
           "@type": "Offer",
           "price": "0",
           "priceCurrency": "USD"
         },
         "featureList": [
-          "Zero-upload client-side CSV processing with connect-src 'none' Content Security Policy",
-          "Exact cross-month reservation night proration (Hamilton integer largest-remainder)",
-          "Multi-channel support for Airbnb, Vrbo, Booking.com, and custom CSV imports",
-          "30-night consecutive long-term tax exemption calculation",
-          "Marketplace facilitator deduction & zero-filing proof generation",
-          "Client-side audit-ready PDF and live-formula Excel (.xlsx) export"
+          "100% private browser-local CSV reconciliation with zero server uploads",
+          "Exact night-by-night cross-month reservation proration with zero penny drift",
+          "20 pre-configured US short-term rental county & city tax presets",
+          "Multi-channel support for Airbnb, Vrbo, Booking.com, and custom PMS CSV imports",
+          "30+ night consecutive long-term tax exemption calculation",
+          "Marketplace facilitator deduction & mandatory zero-filing proof generation",
+          "Audit-ready PDF and live-formula Excel (.xlsx) export"
         ]
       },
       {
@@ -48,7 +49,7 @@
             "name": "How does BedTaxCSV split cross-month reservations like Dec 28 to Jan 4?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "BedTaxCSV distributes accommodation rent across individual nights. Nights falling in December are attributed to December or Q4, and nights falling in January are attributed to January or Q1, eliminating 1-cent rounding drift."
+              "text": "BedTaxCSV distributes accommodation rent across individual occupied nights. Nights falling in December are attributed to December or Q4, and nights falling in January are attributed to January or Q1, eliminating 1-cent rounding drift."
             }
           },
           {
@@ -56,7 +57,7 @@
             "name": "Are booking CSV files uploaded to any external server?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. BedTaxCSV operates strictly in your browser memory. The web page enforces a Content Security Policy with connect-src 'none', technically preventing any network transmission of guest or booking data."
+              "text": "No. BedTaxCSV runs entirely inside your browser. Your guest names, reservation exports, and payouts never touch an external server."
             }
           },
           {
@@ -64,7 +65,7 @@
             "name": "How does BedTaxCSV handle Airbnb and Vrbo marketplace facilitator taxes?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "When platforms collect and remit taxes on your behalf, BedTaxCSV records these as Marketplace Facilitator Deductions. This produces the required 4-number municipal worksheet (Gross Rent, Facilitator Remitted, Exemptions, Net Taxable Remittance) to substantiate zero-filings and avoid double taxation."
+              "text": "When platforms collect and remit taxes on your behalf, BedTaxCSV records these as Marketplace Facilitator Deductions on Line 3. This produces the required 4-number municipal worksheet (Gross Rent, Exemptions, Facilitator Remitted, Net Taxable) to substantiate zero-filings and avoid double taxation."
             }
           },
           {
@@ -72,7 +73,7 @@
             "name": "Does the 30-night long-term exemption apply across month boundaries?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. If a guest stays 30 or more consecutive nights spanning two months (e.g., 34 nights from December 15 to January 18), BedTaxCSV verifies the reservation total length and marks both monthly portions as exempt from municipal TOT/HOT."
+              "text": "Yes. If a guest stays 30 or more consecutive nights spanning two months (e.g., 34 nights from November 15 to December 19), BedTaxCSV verifies the reservation total length before slicing and marks both monthly portions as exempt from municipal TOT/HOT."
             }
           }
         ]
@@ -87,7 +88,7 @@
 
   <header class="topbar">
     <div class="container topbar-inner">
-      <div class="brand">
+      <a class="brand" href="index.html">
         <!-- Bespoke Custom SVG Mark per CI_BRAND_BOOK.md -->
         <svg class="brand-icon" width="36" height="36" viewBox="0 0 36 36" fill="none" aria-label="BedTaxCSV Logo">
           <rect width="36" height="36" rx="10" fill="#E6F4F5"/>
@@ -101,15 +102,20 @@
           <span class="brand-name">BedTaxCSV</span>
           <span class="brand-sub">Multi-Platform STR Bed Tax Reconciler</span>
         </div>
-      </div>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="airbnb-vrbo-cross-month-occupancy-tax-split.html" class="nav-link">Cross-Month Guide</a>
+        <a href="#pricing-plans" class="nav-link">Pricing</a>
+      </nav>
 
       <div class="topbar-badges">
-        <span class="trust-pill" title="Enforced by Content-Security-Policy: connect-src 'none'. Your booking CSVs never leave your device.">
+        <span class="trust-pill" title="100% browser-local privacy. Your booking CSVs never leave your device.">
           <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
             <path d="M8 1.5 2.5 3.8v4.1c0 3.3 2.3 5.7 5.5 6.6 3.2-.9 5.5-3.3 5.5-6.6V3.8L8 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
             <path d="m5.6 8.1 1.6 1.6 3.4-3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          100% Private · Zero-Upload Browser App
+          100% Private · Zero Uploads
         </span>
 
         <button type="button" id="btn-pro-status" class="pro-pill" aria-haspopup="dialog">
@@ -150,33 +156,33 @@
           </label>
         </div>
 
-        <p class="mobile-privacy-note">🔒 No signup · Instant local calculation</p>
+        <p class="mobile-privacy-note">No signup · 20 US county presets · Instant local math</p>
 
         <div class="hero-benefits">
           <div class="benefit-item">
-            <span class="check-icon">✓</span>
+            <span class="check-icon" aria-hidden="true">✓</span>
             <div><strong>100% Private in Browser:</strong> Zero file uploads. Guest data stays on your machine.</div>
           </div>
           <div class="benefit-item">
-            <span class="check-icon">✓</span>
+            <span class="check-icon" aria-hidden="true">✓</span>
             <div><strong>Exact Night-by-Night Splits:</strong> Dec/Jan cross-month stays split with zero cent drift.</div>
           </div>
           <div class="benefit-item">
-            <span class="check-icon">✓</span>
+            <span class="check-icon" aria-hidden="true">✓</span>
             <div><strong>Auto Platform Deductions:</strong> Subtracts taxes Airbnb already remitted to your county.</div>
           </div>
         </div>
       </div>
 
       <div class="hero-visual-frame" aria-label="Visual demonstration of multi-platform reconciliation and tax worksheet">
-        <img src="./assets/hero-visual.svg" alt="Illustration of Airbnb, Vrbo, and Booking.com reservation CSVs flowing into an audit-balanced municipal tax worksheet" width="640" height="400" class="hero-svg-img">
+        <img src="./assets/hero-visual.svg" alt="Illustration of Airbnb, Vrbo, and Booking.com reservation CSVs flowing into an audit-balanced Monterey County municipal tax worksheet" width="640" height="412" class="hero-svg-img">
       </div>
     </section>
 
     <!-- STEPPER WORKSPACE -->
-    <section class="workspace-grid" aria-label="CSV Upload and Municipality Rule Configuration">
+    <section id="workspace-setup" class="workspace-grid" aria-label="CSV Upload and Municipality Rule Configuration">
       <!-- STEP 1: CSV UPLOAD -->
-      <div class="card">
+      <div class="card card-step1">
         <div class="card-head">
           <div class="card-title-group">
             <span class="step-badge">Step 1</span>
@@ -188,7 +194,7 @@
         <label class="dropzone" id="dropzone" for="csv-file-input">
           <input id="csv-file-input" type="file" accept=".csv,.txt,text/csv" multiple>
           <div class="dropzone-icon-circle">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 16V4m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
             </svg>
           </div>
@@ -201,10 +207,34 @@
         </div>
 
         <div class="quick-samples-bar" role="group" aria-label="Individual channel demo buttons">
-          <span class="quick-samples-label">Or load individual samples:</span>
-          <button type="button" id="btn-demo-airbnb" class="btn-chip btn-chip-airbnb">+ Airbnb CSV</button>
-          <button type="button" id="btn-demo-vrbo" class="btn-chip btn-chip-vrbo">+ Vrbo CSV</button>
-          <button type="button" id="btn-demo-booking" class="btn-chip btn-chip-booking">+ Booking.com CSV</button>
+          <span class="quick-samples-label">Quick sample CSVs:</span>
+          <div class="quick-samples-chips">
+            <button type="button" id="btn-demo-airbnb" class="btn-chip btn-chip-airbnb">+ Airbnb</button>
+            <button type="button" id="btn-demo-vrbo" class="btn-chip btn-chip-vrbo">+ Vrbo</button>
+            <button type="button" id="btn-demo-booking" class="btn-chip btn-chip-booking">+ Booking.com</button>
+          </div>
+        </div>
+
+        <div id="step1-autosummary" class="step1-autosummary">
+          <div class="autosummary-title">Auto-Detected Formats &amp; Built-In Protections</div>
+          <div class="autosummary-grid">
+            <div class="autosummary-item">
+              <span class="plat-badge plat-airbnb">Airbnb</span>
+              <span>Auto-filters bank Payout rows so stays are never double-counted.</span>
+            </div>
+            <div class="autosummary-item">
+              <span class="plat-badge plat-vrbo">Vrbo</span>
+              <span>Captures partial refunds, cleaning &amp; pet fees, and collected tax.</span>
+            </div>
+            <div class="autosummary-item">
+              <span class="plat-badge plat-booking">Booking</span>
+              <span>Skips $0 guest cancellations and flags uncollected city tax.</span>
+            </div>
+            <div class="autosummary-item">
+              <span class="plat-badge plat-direct">Direct / PMS</span>
+              <span>10-second interactive column mapper for OwnerRez, Hospitable &amp; custom CSVs.</span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -227,7 +257,10 @@
         <form id="config-form" class="config-form" novalidate>
           <div class="field-row">
             <label class="field">
-              <span>Quick Jurisdiction Preset</span>
+              <span class="field-label-row">
+                <span>Quick Jurisdiction Preset</span>
+                <span class="preset-count-pill">20 US STR Counties &amp; Cities</span>
+              </span>
               <select id="preset-select"></select>
             </label>
           </div>
@@ -302,87 +335,160 @@
       </div>
     </section>
 
-    <!-- RESULTS SECTION -->
+    <!-- RESULTS SECTION (STEP 3) -->
     <section id="results-section" class="results-section" aria-live="polite">
       <div class="period-bar card">
         <div class="period-bar-head">
           <div class="card-title-group">
             <span class="step-badge">Step 3</span>
-            <h2>Select Filing Period &amp; Audit Worksheet</h2>
+            <h2>Filing Period</h2>
+            <span id="results-context-meta" class="results-context-meta" hidden></span>
           </div>
-          <div id="period-pills" class="period-pills" role="group" aria-label="Filing period filter"></div>
+          <div class="period-bar-right">
+            <div id="period-pills" class="period-pills" role="group" aria-label="Filing period filter"></div>
+          </div>
         </div>
       </div>
 
       <div id="warnings-container" class="warnings-stack" aria-label="Audit and double-taxation alerts"></div>
 
-      <!-- 4-NUMBER MUNICIPAL FILING SUMMARY -->
-      <div class="card filing-card">
-        <div class="filing-card-head">
-          <div>
-            <h2 id="filing-heading">Municipal Filing Summary (4-Number Worksheet)</h2>
-            <p id="filing-sub" class="muted"></p>
+      <!-- EXECUTIVE 2-COLUMN RECONCILIATION DASHBOARD -->
+      <div class="reconciliation-grid">
+        <!-- LEFT: ON-SCREEN MUNICIPAL TAX RETURN SUMMARY CARD -->
+        <div class="card filing-card">
+          <div class="filing-card-head">
+            <div class="filing-head-copy">
+              <div class="filing-eyebrow-row">
+                <span class="filing-eyebrow">MUNICIPAL TAX RETURN STATEMENT</span>
+                <span id="audit-balanced-pill" class="audit-balanced-pill" hidden>
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.5 4.5 6.5 11.5 2.5 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Audit Balanced
+                </span>
+              </div>
+              <h2 id="filing-heading">Municipal Filing Summary (4-Number Worksheet)</h2>
+              <p id="filing-sub" class="muted filing-sub-text"></p>
+            </div>
           </div>
-          <div class="export-actions is-empty">
-            <button type="button" id="btn-copy-summary" class="btn btn-subtle">Copy 4 Numbers</button>
-            <button type="button" id="btn-export-pdf" class="btn btn-primary">
-              Export Audit PDF <span class="lock-tag" data-pro-tag>PRO</span>
-            </button>
-            <button type="button" id="btn-export-xlsx" class="btn btn-accent">
-              Export Live-Formula .xlsx <span class="lock-tag" data-pro-tag>PRO</span>
-            </button>
+
+          <!-- EXECUTIVE FINANCIAL KPI STRIP -->
+          <div id="kpi-strip" class="kpi-strip" hidden>
+            <div class="kpi-tile kpi-due">
+              <span class="kpi-label">Net Tax Due</span>
+              <span id="kpi-taxdue" class="kpi-value mono">$0.00</span>
+              <span id="kpi-rate-sub" class="kpi-sub">Host remittance</span>
+            </div>
+            <div class="kpi-tile kpi-saved">
+              <span class="kpi-label">Line 3 Tax Protected</span>
+              <span id="kpi-saved" class="kpi-value mono">$0.00</span>
+              <span id="kpi-saved-sub" class="kpi-sub">Remitted by platform</span>
+            </div>
+            <div class="kpi-tile kpi-exempt">
+              <span class="kpi-label">Exempt Receipts</span>
+              <span id="kpi-exempt" class="kpi-value mono">$0.00</span>
+              <span id="kpi-exempt-sub" class="kpi-sub">30+ night / fees</span>
+            </div>
+          </div>
+
+          <div id="zero-filing-banner" class="zero-filing-banner" hidden>
+            <strong>Mandatory Zero-Filing Proof Detected:</strong> Your net host tax due is <strong>$0.00</strong> because all short-term revenue was remitted by Marketplace Facilitators. Most counties still require filing a timely $0.00 return — export the PDF worksheet as audit proof.
+          </div>
+
+          <div class="filing-lines" role="table" aria-label="Four-line municipal tax return summary">
+            <div class="filing-line" role="row">
+              <div class="line-label" role="cell">
+                <span class="line-num">Line 1</span>
+                <span class="line-desc">Gross Rental Receipts <small id="meta-line1" class="muted"></small></span>
+              </div>
+              <div id="val-line1" class="line-val mono" role="cell">$0.00</div>
+            </div>
+
+            <div class="filing-line" role="row">
+              <div class="line-label" role="cell">
+                <span class="line-num">Line 2</span>
+                <span class="line-desc">Less: Exempt Receipts <small id="meta-line2" class="muted"></small></span>
+              </div>
+              <div id="val-line2" class="line-val mono neg-exempt" role="cell">-$0.00</div>
+            </div>
+
+            <div class="filing-line line-facilitator" role="row">
+              <div class="line-label" role="cell">
+                <span class="line-num">Line 3</span>
+                <span class="line-desc">Less: Platform-Remitted (Facilitator) <small id="meta-line3" class="muted"></small></span>
+              </div>
+              <div id="val-line3" class="line-val mono neg" role="cell">-$0.00</div>
+            </div>
+
+            <div class="filing-line line-subtotal" role="row">
+              <div class="line-label" role="cell">
+                <span class="line-num">Line 4</span>
+                <span class="line-desc"><strong>Net Taxable Rental Receipts</strong> <small class="muted">(Line 1 &minus; Line 2 &minus; Line 3)</small></span>
+              </div>
+              <div id="val-line4" class="line-val mono" role="cell">$0.00</div>
+            </div>
+
+            <div class="filing-line line-taxdue" role="row">
+              <div class="line-label" role="cell">
+                <span class="line-num">DUE</span>
+                <span class="line-desc"><strong>Net Occupancy Tax Due to Municipality</strong> <small id="meta-taxdue" class="muted"></small></span>
+              </div>
+              <div id="val-taxdue" class="line-val mono taxdue-val" role="cell">$0.00</div>
+            </div>
+          </div>
+
+          <div class="filing-footer">
+            <div class="export-pass-note">
+              <span class="export-pass-check" aria-hidden="true">✓</span>
+              <span><strong>$15 Export Pass:</strong> Official County PDF + Live-Formula Excel (<code>.xlsx</code>) · 100% Offline</span>
+            </div>
+            <div class="export-actions">
+              <button type="button" id="btn-copy-summary" class="btn btn-subtle">Copy 4 Numbers</button>
+              <button type="button" id="btn-export-pdf" class="btn btn-primary">
+                Export Audit PDF <span class="lock-tag" data-pro-tag>PRO</span>
+              </button>
+              <button type="button" id="btn-export-xlsx" class="btn btn-accent">
+                Export Live-Formula .xlsx <span class="lock-tag" data-pro-tag>PRO</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <div id="zero-filing-banner" class="zero-filing-banner" hidden>
-          <strong>Mandatory Zero-Filing Proof Detected:</strong> Your net host tax due is <strong>$0.00</strong> because all short-term revenue was remitted by Marketplace Facilitators. Most counties still require filing a timely $0.00 return — export the PDF worksheet as audit proof.
-        </div>
-
-        <div class="filing-lines" role="table" aria-label="Four-line municipal tax return summary">
-          <div class="filing-line" role="row">
-            <div class="line-label" role="cell">
-              <span class="line-num">Line 1</span>
-              <span>Gross Rental Receipts <small id="meta-line1" class="muted"></small></span>
+        <!-- RIGHT: INTERACTIVE VISUAL CROSS-MONTH NIGHT SPLIT TIMELINE -->
+        <div id="cross-month-timeline-card" class="card timeline-card">
+          <div class="timeline-card-head">
+            <div>
+              <span class="filing-eyebrow">NIGHT-BY-NIGHT PRORATION</span>
+              <div class="timeline-title-row">
+                <h2>Cross-Month Split Timeline</h2>
+                <span id="timeline-count" class="count-badge">0</span>
+              </div>
             </div>
-            <div id="val-line1" class="line-val mono" role="cell">$0.00</div>
+            <div class="timeline-legend" aria-label="Timeline bar color key">
+              <span class="legend-item"><span class="legend-swatch swatch-active"></span>Active Period</span>
+              <span class="legend-item"><span class="legend-swatch swatch-adjacent"></span>Adjacent Month</span>
+            </div>
           </div>
 
-          <div class="filing-line" role="row">
-            <div class="line-label" role="cell">
-              <span class="line-num">Line 2</span>
-              <span>Less: Exempt Receipts <small id="meta-line2" class="muted"></small></span>
+          <div id="cross-month-timeline" class="timeline-list">
+            <div class="timeline-empty">
+              <div class="timeline-empty-preview" aria-hidden="true">
+                <div class="preview-bar-row">
+                  <span class="preview-bar-label">Dec 28 → Jan 4 (7 nights)</span>
+                  <span class="preview-bar-amt mono">$2,275.00</span>
+                </div>
+                <div class="split-bar-track">
+                  <div class="split-bar-seg seg-active" style="width: 57.1%">4n Dec</div>
+                  <div class="split-bar-seg seg-adjacent" style="width: 42.9%">3n Jan</div>
+                </div>
+              </div>
+              <p class="muted">Drop reservation CSVs to visualize cross-month night splits, dollar allocations, and 30+ night exemptions automatically.</p>
+              <button type="button" id="btn-timeline-demo" class="btn btn-outline btn-sm">Preview Q4 Multi-Platform Splits</button>
             </div>
-            <div id="val-line2" class="line-val mono neg" role="cell">-$0.00</div>
-          </div>
-
-          <div class="filing-line" role="row">
-            <div class="line-label" role="cell">
-              <span class="line-num">Line 3</span>
-              <span>Less: Marketplace Facilitator-Remitted Receipts <small id="meta-line3" class="muted"></small></span>
-            </div>
-            <div id="val-line3" class="line-val mono neg" role="cell">-$0.00</div>
-          </div>
-
-          <div class="filing-line line-subtotal" role="row">
-            <div class="line-label" role="cell">
-              <span class="line-num">Line 4</span>
-              <span><strong>Net Taxable Rental Receipts</strong> <small class="muted">(Line 1 &minus; Line 2 &minus; Line 3)</small></span>
-            </div>
-            <div id="val-line4" class="line-val mono" role="cell">$0.00</div>
-          </div>
-
-          <div class="filing-line line-taxdue" role="row">
-            <div class="line-label" role="cell">
-              <span class="line-num">DUE</span>
-              <span><strong>Total Occupancy Tax Due to Municipality</strong> <small id="meta-taxdue" class="muted"></small></span>
-            </div>
-            <div id="val-taxdue" class="line-val mono taxdue-val" role="cell">$0.00</div>
           </div>
         </div>
       </div>
 
       <!-- TABBED AUDIT BREAKDOWNS -->
-      <div class="card">
+      <div class="card audit-tabs-card">
         <div class="tabs" role="tablist" aria-label="Reconciliation detail views">
           <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="cross-month">
             Cross-Month Splits <span id="badge-cross" class="count-badge">0</span>
@@ -399,7 +505,7 @@
         </div>
 
         <div id="panel-cross-month" class="tab-panel" role="tabpanel">
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Cross-month split reservations table">
             <table class="data-table">
               <thead>
                 <tr>
@@ -418,7 +524,7 @@
         </div>
 
         <div id="panel-platforms" class="tab-panel" role="tabpanel" hidden>
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Platform and facilitator breakdown table">
             <table class="data-table">
               <thead>
                 <tr>
@@ -439,7 +545,7 @@
         </div>
 
         <div id="panel-ledger" class="tab-panel" role="tabpanel" hidden>
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Period line-item ledger table">
             <table class="data-table">
               <thead>
                 <tr>
@@ -463,7 +569,7 @@
         </div>
 
         <div id="panel-ignored" class="tab-panel" role="tabpanel" hidden>
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Excluded and payout rows table">
             <table class="data-table">
               <thead>
                 <tr>
@@ -497,19 +603,19 @@
           <p class="pricing-strip-desc">Full access to multi-channel CSV ingestion, cross-month night allocation, and municipal 4-number calculations.</p>
           <ul class="pricing-strip-list">
             <li><span class="check-icon">✓</span> Unlimited Airbnb, Vrbo, Booking &amp; PMS CSV files</li>
+            <li><span class="check-icon">✓</span> 20 pre-configured US STR county &amp; city tax presets</li>
             <li><span class="check-icon">✓</span> Exact night-by-night cross-month proration (zero cent drift)</li>
             <li><span class="check-icon">✓</span> 4-Number Municipal Return Breakdown (Lines 1–4)</li>
-            <li><span class="check-icon">✓</span> Marketplace Facilitator &amp; 30+ night stay exemptions</li>
             <li><span class="check-icon">✓</span> 100% private in browser — zero file uploads</li>
           </ul>
           <div class="pricing-strip-action">
-            <button type="button" class="btn btn-outline btn-block" onclick="document.getElementById('dropzone').scrollIntoView({behavior: 'smooth'})">Use Free Calculator</button>
+            <a href="#workspace-setup" class="btn btn-outline btn-block">Use Free Calculator</a>
           </div>
         </div>
 
         <div class="pricing-strip-card featured">
           <div class="pricing-strip-badge featured">Official Return Pass</div>
-          <div class="pricing-strip-price">$15 <span>one-time</span> <small style="font-size:0.8rem; font-weight:500; color:var(--color-ink-secondary); margin-left:0.4rem;">or $9/mo</small></div>
+          <div class="pricing-strip-price">$15 <span>one-time</span> <small class="pricing-alt-note">or $9/mo</small></div>
           <h3 class="pricing-strip-title">Audit-Ready Export Bundle</h3>
           <p class="pricing-strip-desc">Official PDF return worksheet with county zero-filing proof and verified live-formula Excel workbook.</p>
           <ul class="pricing-strip-list">
@@ -521,7 +627,7 @@
           </ul>
           <div class="pricing-strip-action">
             <a class="btn btn-primary btn-block" href="https://santorocapital.gumroad.com/l/bedtaxcsv-pass" target="_blank" rel="noopener noreferrer">Get $15 Filing Pass</a>
-            <a class="btn btn-ghost btn-sm btn-block" href="https://santorocapital.gumroad.com/l/bedtaxcsv-monthly" target="_blank" rel="noopener noreferrer" style="margin-top:0.4rem;">Or Subscribe for $9/mo Host Monthly →</a>
+            <a class="btn btn-ghost btn-sm btn-block pricing-alt-cta" href="https://santorocapital.gumroad.com/l/bedtaxcsv-monthly" target="_blank" rel="noopener noreferrer">Or Subscribe for $9/mo Host Monthly →</a>
           </div>
         </div>
       </div>
@@ -573,7 +679,7 @@
           <li>
             <strong>Bought on Gumroad?</strong> Convert your Gumroad License Key (<code>XXXX-XXXX-...</code>) once into your personal offline <code>BTXPRO-...</code> key:<br>
             <span class="activation-links">
-              👉 <a href="https://colony-gumroad-hub.andreas-santoro.workers.dev/activate?product=bedtaxcsv-pass" target="_blank" rel="noopener"><strong>Activate Quarterly Pass ($15)</strong></a> · 
+              👉 <a href="https://colony-gumroad-hub.andreas-santoro.workers.dev/activate?product=bedtaxcsv-pass" target="_blank" rel="noopener"><strong>Activate Quarterly Pass ($15)</strong></a> ·
               <a href="https://colony-gumroad-hub.andreas-santoro.workers.dev/activate?product=bedtaxcsv-monthly" target="_blank" rel="noopener"><strong>Activate Host Monthly ($9/mo)</strong></a>
             </span>
             <span class="muted-small">Instant 1-click activation. BedTaxCSV stays 100% private in your browser with zero file uploads.</span>
@@ -629,7 +735,7 @@
 
         <div class="mapper-preview">
           <h3>First Rows Preview</h3>
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0" role="region" aria-label="CSV preview rows">
             <table class="data-table compact" id="mapper-preview-table"></table>
           </div>
         </div>

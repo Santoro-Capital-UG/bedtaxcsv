@@ -536,7 +536,12 @@ await test('Strict Zero-Upload CSP, zero fetch(), zero external CDNs, accessible
     assert.equal(/<link[^>]+rel=["']stylesheet["'][^>]+href=["']https?:\/\//i.test(content), false, `External stylesheet CDN tag found in ${fname}`);
     assert.equal(/BEGIN PRIVATE KEY|BTXPRO-[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{30,}/.test(content), false, `Secret or live Pro key leaked in ${fname}`);
 
-    const urls = content.match(/https?:\/\/[^\s"'<>]+/gi) || [];
+    // The Pages notice is a user-initiated external link only. Reject the
+    // same destination in a network request or as a subresource.
+    const scanned = fname.endsWith('.html') ? content.replace(
+      '<a href="https://tablinkpdf.com/imprint#project-sites" target="_blank" rel="noopener noreferrer">','<a>'
+    ) : content;
+    const urls = scanned.match(/https?:\/\/[^\s"'<>]+/gi) || [];
     const forbiddenUrls = urls.filter((u) => !isAllowedUrl(u));
     assert.deepEqual(forbiddenUrls, [], `Forbidden external URL(s) found in ${fname}: ${forbiddenUrls.join(', ')}`);
   }

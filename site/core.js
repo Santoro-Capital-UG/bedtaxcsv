@@ -2271,6 +2271,18 @@ export async function verifyLicenseKey(rawKey, { publicKeyB64Url = BEDTAXCSV_PUB
     return { valid: false, reason: 'Corrupted license payload.' };
   }
 
+  // Public test credentials from early releases must not confer paid access.
+  // Match only those exact, signed payloads, never names, prefixes or purchase dates.
+  const retired = [
+    '0f777de3359d2cbd79af247d4c23118ce3985f9f53f1908de68d0b099800d7dd',
+  ];
+  const fingerprint = new Uint8Array(await globalThis.crypto.subtle.digest(
+    'SHA-256', new TextEncoder().encode(payloadB64)
+  ));
+  if (retired.includes(Array.from(fingerprint, octet => octet.toString(16).padStart(2, '0')).join(''))) {
+    return { valid: false, reason: 'This published test credential cannot activate a purchase. Please use your receipt.', payload: null };
+  }
+
   if (!payload || payload.p !== 'PRO') {
     return { valid: false, reason: 'License does not grant PRO export rights.' };
   }

@@ -4,6 +4,7 @@
  * Run: node workspace/tests/verify.mjs
  */
 
+import {temporaryLicenses} from './temporary-licenses.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -33,7 +34,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WORKSPACE = path.resolve(__dirname, '..');
 const SITE_DIR = path.join(WORKSPACE, 'site');
 const SAMPLES_DIR = path.join(SITE_DIR, 'samples');
-const KEYS_DIR = path.join(WORKSPACE, 'keys');
+
 
 let passed = 0;
 async function test(name, fn) {
@@ -355,18 +356,13 @@ with zipfile.ZipFile(path, 'r') as zf:
 });
 
 // 9. Offline WebCrypto Ed25519 License Key Verification (Accept & Reject)
-await test('WebCrypto Ed25519 license gate accepts genuine Demo Pro key and rejects tampered/expired keys', async () => {
-  const fallbackKey =
-    'BTXPRO-eyJleHAiOiIyMDI3LTEyLTMxIiwiaWQiOiJERU1PLVE0LTIwMjYtSU5WRVNUT1IiLCJsYWJlbCI6IlBybyBGaWxpbmcgUGFzcyAoRGVtbykiLCJwIjoiUFJPIiwicGxhbiI6InF1YXJ0ZXJseV9wYXNzIiwidiI6MX0.kuG-wIldt2KdKDFfnqd4woNez9KhhjcW0IEGae72fOb5siIRtzxMtuEQjaMM_YlePxQ6bazfUYDje9gIgzJ_Aw';
-  let validKey = fallbackKey;
-  const demoJsonPath = path.join(KEYS_DIR, 'demo_license.json');
-  if (fs.existsSync(demoJsonPath)) {
-    const meta = JSON.parse(fs.readFileSync(demoJsonPath, 'utf8'));
-    validKey = meta.demoLicenseKey;
-  }
-
+await test('WebCrypto Ed25519 license gate accepts isolated Pro fixture and rejects tampered/expired keys', async () => {
+  const tmp=temporaryLicenses();
+  const validKey=tmp.fixture('BTXPRO',{p:'PRO',plan:'quarterly_pass',id:'fixture',exp:'2027-12-31'});
+  const verifyFixture=(key,options={})=>verifyLicenseKey(key,{...options,publicKeyB64Url:tmp.rawUrl});
+  assert.equal((await verifyLicenseKey(validKey,{nowIso:'2026-12-01'})).valid,false);
   // Accept valid signed key
-  const okRes = await verifyLicenseKey(validKey, { nowIso: '2026-12-01' });
+  const okRes = await verifyFixture(validKey, { nowIso: '2026-12-01' });
   assert.equal(okRes.valid, true, `Expected valid key, got: ${okRes.reason}`);
   assert.equal(okRes.payload.p, 'PRO');
   assert.equal(okRes.payload.plan, 'quarterly_pass');
@@ -375,20 +371,20 @@ await test('WebCrypto Ed25519 license gate accepts genuine Demo Pro key and reje
   const [prefixAndPayload, sig] = validKey.split('.');
   const flipChar = (ch) => (ch === 'A' ? 'B' : 'A');
   const tamperedPayload = prefixAndPayload.slice(0, -1) + flipChar(prefixAndPayload.at(-1)) + '.' + sig;
-  const badPayloadRes = await verifyLicenseKey(tamperedPayload, { nowIso: '2026-12-01' });
+  const badPayloadRes = await verifyFixture(tamperedPayload, { nowIso: '2026-12-01' });
   assert.equal(badPayloadRes.valid, false);
 
   // Reject tampered signature (flip 1 char inside signature)
   const tamperedSig = prefixAndPayload + '.' + flipChar(sig[0]) + sig.slice(1);
-  const badSigRes = await verifyLicenseKey(tamperedSig, { nowIso: '2026-12-01' });
+  const badSigRes = await verifyFixture(tamperedSig, { nowIso: '2026-12-01' });
   assert.equal(badSigRes.valid, false);
 
   // Reject expired key
-  const expiredRes = await verifyLicenseKey(validKey, { nowIso: '2029-01-01' });
+  const expiredRes = await verifyFixture(validKey, { nowIso: '2029-01-01' });
   assert.equal(expiredRes.valid, false);
 
   // Reject malformed key
-  const malformedRes = await verifyLicenseKey('NOT-A-KEY');
+  const malformedRes = await verifyFixture('NOT-A-KEY');
   assert.equal(malformedRes.valid, false);
 });
 
@@ -498,16 +494,7 @@ await test('Strict Zero-Upload CSP, zero fetch(), zero external CDNs, accessible
     assert.deepEqual(forbiddenUrls, [], `Forbidden external URL(s) found in ${fname}: ${forbiddenUrls.join(', ')}`);
   }
 
-  // If gumroad_keys_100.txt exists in keys, verify first and last keys
-  const keys100Path = path.join(KEYS_DIR, 'gumroad_keys_100.txt');
-  if (fs.existsSync(keys100Path)) {
-    const rawKeys = fs.readFileSync(keys100Path, 'utf8').trim().split('\n').filter(Boolean);
-    assert.equal(rawKeys.length, 100, `Expected 100 Gumroad keys, found ${rawKeys.length}`);
-    const key0Res = await verifyLicenseKey(rawKeys[0], { nowIso: '2026-12-01' });
-    assert.equal(key0Res.valid, true, `First Gumroad key failed: ${key0Res.reason}`);
-    const key99Res = await verifyLicenseKey(rawKeys[99], { nowIso: '2026-12-01' });
-    assert.equal(key99Res.valid, true, `100th Gumroad key failed: ${key99Res.reason}`);
-  }
+
 });
 
 console.log(`\n=== Result: ${passed} test(s) passed, failures: ${process.exitCode ? 'YES' : '0'} ===`);

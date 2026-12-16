@@ -606,7 +606,7 @@ body.demo-focus .hero {
    ========================================================================== */
 .workspace-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem;
   margin-top: 1.25rem;
   margin-bottom: 1.75rem;
@@ -3171,7 +3171,7 @@ dialog.modal::backdrop {
   }
 
   .workspace-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .pricing-grid {
@@ -3205,7 +3205,20 @@ dialog.modal::backdrop {
   }
 }
 
+@media (min-width: 641px) and (max-width: 850px) {
+  .topbar-badges .trust-pill { display: none; }
+}
+
 @media (max-width: 640px) {
+  .workspace-grid > .card { min-width: 0; padding: 1rem; }
+  .workspace-grid .card-head,
+  .file-item, .profile-actions, .file-actions { flex-wrap: wrap; }
+  .file-item .file-meta { flex: 1 1 100%; }
+  .file-name { white-space: normal; overflow-wrap: anywhere; }
+  .file-actions { margin-inline-start: auto; }
+  .results-context-meta { white-space: normal; border-radius: var(--radius-md); }
+  .meta-edit-link { white-space: nowrap; }
+
   .container {
     padding: 0 1rem;
   }
@@ -3303,8 +3316,11 @@ dialog.modal::backdrop {
   }
 
   .pricing-strip-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+
+  .pricing-strip-card { min-width: 0; padding: 1rem; }
+  .pricing-strip-card a { white-space: normal; text-align: center; }
 
   .filing-line {
     flex-direction: column;

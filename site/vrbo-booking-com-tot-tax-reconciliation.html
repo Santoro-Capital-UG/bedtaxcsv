@@ -5,103 +5,64 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
-  <meta name="description" content="Stop double-paying local bed tax across Airbnb, Vrbo, and Booking.com. Step-by-step multi-platform TOT/HOT CSV reconciliation guide using the 4-line municipal filing worksheet.">
+  <meta name="description" content="The December sample combines three booking channels. Follow each amount from the booking ledger to the period estimate, then try changing which channels are excluded.">
   <link rel="canonical" href="https://santoro-capital-ug.github.io/bedtaxcsv/vrbo-booking-com-tot-tax-reconciliation.html">
   <meta property="og:site_name" content="BedTaxCSV">
-  <meta property="og:title" content="How to Reconcile Vrbo, Airbnb &amp; Booking.com Bed Tax Without Double-Paying | BedTaxCSV">
-  <meta property="og:description" content="Combine Airbnb, Vrbo, and Booking.com CSVs onto one 4-line municipal return: deduct Airbnb-remitted tax on Line 3, catch uncollected Vrbo/Booking stays, and avoid payout double-counting.">
+  <meta property="og:title" content="Reconcile Vrbo and Booking.com receipts alongside Airbnb | BedTaxCSV">
+  <meta property="og:description" content="The December sample combines three booking channels. Follow each amount from the booking ledger to the period estimate, then try changing which channels are excluded.">
   <meta property="og:url" content="https://santoro-capital-ug.github.io/bedtaxcsv/vrbo-booking-com-tot-tax-reconciliation.html">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://santoro-capital-ug.github.io/bedtaxcsv/assets/og-card.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="720">
-  <meta property="og:image:alt" content="BedTaxCSV — File Airbnb and Vrbo Bed Tax in 60 seconds without double-paying">
+  <meta property="og:image:alt" content="BedTaxCSV sample worksheet for a stay spanning December and January">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="How to Reconcile Vrbo, Airbnb &amp; Booking.com Bed Tax Without Double-Paying | BedTaxCSV">
-  <meta name="twitter:description" content="Step-by-step guide to reconciling multi-platform STR CSV exports so you never pay county bed tax twice on Airbnb stays or miss Vrbo/Booking.com filings.">
+  <meta name="twitter:title" content="Reconcile Vrbo and Booking.com receipts alongside Airbnb | BedTaxCSV">
+  <meta name="twitter:description" content="The December sample combines three booking channels. Follow each amount from the booking ledger to the period estimate, then try changing which channels are excluded.">
   <meta name="twitter:image" content="https://santoro-capital-ug.github.io/bedtaxcsv/assets/og-card.png">
-  <title>How to Reconcile Vrbo, Airbnb &amp; Booking.com Bed Tax Without Double-Paying | BedTaxCSV</title>
+  <title>Reconcile Vrbo and Booking.com receipts alongside Airbnb | BedTaxCSV</title>
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Article",
-        "headline": "How to Reconcile Vrbo, Airbnb & Booking.com Bed Tax Without Double-Paying",
-        "description": "How US vacation rental hosts reconcile Airbnb, Vrbo, Booking.com, and direct booking CSV exports on one municipal TOT/HOT tax return without paying marketplace facilitator taxes twice.",
-        "url": "https://santoro-capital-ug.github.io/bedtaxcsv/vrbo-booking-com-tot-tax-reconciliation.html",
-        "image": "https://santoro-capital-ug.github.io/bedtaxcsv/assets/og-card.png",
-        "author": {
-          "@type": "Organization",
-          "name": "BedTaxCSV"
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HowTo",
+      "name": "Reconcile Vrbo and Booking.com receipts alongside Airbnb",
+      "description": "The December sample combines three booking channels. Follow each amount from the booking ledger to the period estimate, then try changing which channels are excluded.",
+      "url": "https://santoro-capital-ug.github.io/bedtaxcsv/vrbo-booking-com-tot-tax-reconciliation.html",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "name": "Separate stays from payouts",
+          "text": "Open the sample and compare the booking rows against Excluded / Payout Rows. A payout can cover several reservations. Check for duplicate booking IDs, revised amounts and refunds."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Match each platform statement",
+          "text": "Compare the property, tax name, period and amount with the platform report. A field showing tax collected alone does not establish that the amount reached the correct authority."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Reconcile the remaining base",
+          "text": "In the example, Vrbo contributes $2,266 and Booking.com contributes $1,766.67. The combined base times the illustrative rate of 10.5% gives $423.43 after rounding once for the period."
         }
-      },
-      {
-        "@type": "HowTo",
-        "name": "How to Reconcile Airbnb, Vrbo, and Booking.com Occupancy Tax on One Return",
-        "description": "Use the standard 4-line municipal worksheet to reconcile multi-channel vacation rental CSV exports without double taxation.",
-        "step": [
-          {
-            "@type": "HowToStep",
-            "name": "Export clean reservation CSVs from every channel",
-            "text": "Download transaction or reservation CSV exports from Airbnb, Vrbo, Booking.com, and any direct booking software, removing bank Payout summary rows and $0 guest cancellations."
-          },
-          {
-            "@type": "HowToStep",
-            "name": "Report combined prorated receipts on Line 1",
-            "text": "Split any cross-month stays by occupied calendar night and sum gross accommodation plus taxable fees across all platforms on Line 1 (Gross Rental Receipts)."
-          },
-          {
-            "@type": "HowToStep",
-            "name": "Deduct long-term exemptions on Line 2 and facilitator-remitted channels on Line 3",
-            "text": "Subtract 30+ night (or county-specific) exempt stays on Line 2, then deduct short-term receipts for platforms that already remitted local occupancy tax (such as Airbnb) on Line 3."
-          },
-          {
-            "@type": "HowToStep",
-            "name": "Calculate net host tax due on Line 4",
-            "text": "Multiply Line 4 (Net Taxable Receipts from non-remitting channels like Vrbo, Booking.com, or direct stays) by your county tax rate so you remit only the balance you owe."
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What if the same platform covers only some stays?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The platform setting affects all eligible rows for that channel. Separate the covered and uncovered stays before calculating, then reconcile each group to your records."
           }
-        ]
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Why do hosts accidentally double-pay occupancy tax when using Airbnb and Vrbo together?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Many hosts add up all gross revenue across Airbnb, Vrbo, and Booking.com and multiply the entire total by their county tax rate—forgetting to deduct Airbnb stays on Line 3 even though Airbnb already remitted that local tax directly to the county."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Does Vrbo always remit local county bed tax?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No. In many US counties, Vrbo collects and remits state sales tax but does not have a local remittance agreement for county or city Transient Occupancy Tax (TOT/TDT). Always check your Vrbo reservation payout breakdown to verify whether local tax was remitted or passed to you."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How do I handle Booking.com cancellations and Vrbo partial refunds in my tax CSV?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Exclude $0 guest cancellations so they do not skew night counts, and net partial refunds against the matching reservation period. BedTaxCSV automatically excludes $0 Booking.com cancellations and nets Vrbo partial refunds into the exact filing month."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Why does Airbnb's Transaction History CSV double-count my income?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Airbnb's CSV export includes both individual Reservation rows and bank transfer Payout summary rows. Summing the entire Amount column in Excel counts the same bookings twice. BedTaxCSV automatically filters out Payout rows and logs them in an Excluded Audit Trail."
-            }
-          }
-        ]
-      }
-    ]
-  }
+        }
+      ]
+    }
+  ]
+}
   </script>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -127,9 +88,9 @@
 
       <nav class="topbar-nav" aria-label="Primary navigation">
         <a href="index.html" class="nav-link">Reconciler App</a>
-        <a href="airbnb-occupancy-tax-calculator-by-county.html" class="nav-link">20-County Rates</a>
-        <a href="vrbo-booking-com-tot-tax-reconciliation.html" class="nav-link" aria-current="page">Multi-OTA Guide</a>
-        <a href="zero-dollar-occupancy-tax-filing-proof.html" class="nav-link">$0 Filing Proof</a>
+        <a href="airbnb-occupancy-tax-calculator-by-county.html" class="nav-link">Rate examples</a>
+        <a href="vrbo-booking-com-tot-tax-reconciliation.html" class="nav-link" aria-current="page">Compare channels</a>
+        <a href="zero-dollar-occupancy-tax-filing-proof.html" class="nav-link">Zero estimate</a>
       </nav>
 
       <div class="topbar-badges">
@@ -138,258 +99,53 @@
             <path d="M8 1.5 2.5 3.8v4.1c0 3.3 2.3 5.7 5.5 6.6 3.2-.9 5.5-3.3 5.5-6.6V3.8L8 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
             <path d="m5.6 8.1 1.6 1.6 3.4-3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          100% Private · Zero Uploads
+          Local calculation
         </span>
-        <a href="index.html?demo=1" class="btn btn-primary btn-sm">Try Live Q4 Demo</a>
+        <a href="index.html?demo=1" class="btn btn-primary btn-sm">Try sample CSVs</a>
       </div>
     </div>
   </header>
 
   <main id="article-content" class="container guide-main">
-    <nav class="breadcrumbs" aria-label="Breadcrumbs">
-      <a href="index.html">Home</a>
-      <span aria-hidden="true">/</span>
-      <span>Host Filing Guides</span>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">Vrbo, Airbnb &amp; Booking.com Reconciliation</span>
-    </nav>
-
+    <nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="index.html">BedTaxCSV</a><span aria-hidden="true">/</span><span aria-current="page">Platform statements</span></nav>
     <article>
       <header class="guide-hero">
-        <p class="eyebrow">MULTI-PLATFORM STR RECONCILIATION · AIRBNB + VRBO + BOOKING.COM</p>
-        <h1>How to Reconcile Vrbo, Airbnb &amp; Booking.com Bed Tax Without Double-Paying</h1>
-        <p class="guide-lead">
-          When Airbnb already remits your local occupancy tax, Vrbo remits only state tax, and Booking.com leaves tax collection to you,
-          merging three incompatible CSV exports in Excel is a recipe for double taxation. Here is the clean 4-line county method that balances every channel in 60 seconds.
-        </p>
-
-        <!-- VISUAL REAL-NUMBERS MULTI-CHANNEL RECONCILIATION CARD -->
-        <div class="guide-diagram-card" aria-label="Example Monterey County December 2026 3-platform tax return summary">
-          <div class="guide-diagram-head">
-            <span class="guide-diagram-title">Real 3-Channel Example: Monterey County, CA (10.5% TOT · Dec 2026)</span>
-            <span class="flag-chip ok">✓ Saved $359.48 in Double-Paid Airbnb Tax</span>
-          </div>
-
-          <div class="guide-worksheet-preview">
-            <div class="guide-worksheet-row">
-              <span><strong>Line 1 · Gross Rental Receipts</strong> (Airbnb + Vrbo + Booking.com prorated for Dec)</span>
-              <span class="mono"><strong>$10,288.60</strong></span>
-            </div>
-            <div class="guide-worksheet-row">
-              <span><strong>Line 2 · Less Exempt Stays</strong> (18 Dec nights of a 34-night long-term Airbnb stay)</span>
-              <span class="mono-exempt">-$2,832.35</span>
-            </div>
-            <div class="guide-worksheet-row">
-              <span><strong>Line 3 · Less Platform-Remitted</strong> (Short-term Airbnb stays already remitted by Airbnb)</span>
-              <span class="mono-neg">-$3,423.58</span>
-            </div>
-            <div class="guide-worksheet-row row-highlight-teal">
-              <span><strong>Line 4 · Net Taxable Base</strong> (Vrbo $2,266.00 + Booking.com $1,766.67)</span>
-              <span class="mono">$4,032.67</span>
-            </div>
-            <div class="guide-worksheet-row row-highlight-due">
-              <span>Net County Occupancy Tax Due from Host (10.5% &times; $4,032.67)</span>
-              <span class="mono">$423.43</span>
-            </div>
-          </div>
+        <p class="eyebrow">HOST WORKSHEET · PLATFORM STATEMENTS</p>
+        <h1>Reconcile Vrbo and Booking.com receipts alongside Airbnb</h1>
+        <p class="guide-lead">The December sample combines three booking channels. Follow each amount from the booking ledger to the period estimate, then try changing which channels are excluded.</p>
+        <div class="guide-diagram-card">
+          <div class="guide-diagram-head"><span class="guide-diagram-title">Worked example</span></div>
+          <div class="guide-worksheet-preview"><div class="guide-worksheet-row"><span>December gross receipts</span><strong class="mono">$10,288.60</strong></div>
+<div class="guide-worksheet-row"><span>Long-stay exclusion</span><strong class="mono">−$2,832.35</strong></div>
+<div class="guide-worksheet-row"><span>Selected Airbnb receipts</span><strong class="mono">−$3,423.58</strong></div>
+<div class="guide-worksheet-row row-highlight-due"><span>Remaining taxable base</span><strong class="mono">$4,032.67</strong></div>
+</div>
         </div>
-
-        <div class="guide-hero-actions">
-          <a href="index.html?demo=1" class="btn btn-primary btn-lg">Inspect This Live 3-CSV Demo</a>
-          <a href="index.html#workspace-setup" class="btn btn-outline btn-lg">Drop Your Own CSVs Free</a>
-        </div>
+        <div class="guide-hero-actions"><a class="btn btn-primary btn-lg" href="index.html?demo=1">Open the December sample</a>
+        <a class="btn btn-outline btn-lg" href="index.html#workspace-setup">Use your CSVs</a></div>
       </header>
+      <section class="guide-section-card"><h2>1. Separate stays from payouts</h2><p>Open the sample and compare the booking rows against Excluded / Payout Rows. A payout can cover several reservations. Check for duplicate booking IDs, revised amounts and refunds.</p></section>
+<section class="guide-section-card"><h2>2. Match each platform statement</h2><p>Compare the property, tax name, period and amount with the platform report. A field showing tax collected alone does not establish that the amount reached the correct authority.</p></section>
+<section class="guide-section-card"><h2>3. Reconcile the remaining base</h2><p>In the example, Vrbo contributes $2,266 and Booking.com contributes $1,766.67. The combined base times the illustrative rate of 10.5% gives $423.43 after rounding once for the period.</p></section>
 
-      <!-- SECTION 1: PLATFORM COMPARISON -->
-      <section class="guide-section-card" aria-labelledby="platform-compare-heading">
-        <h2 id="platform-compare-heading">1. Why Airbnb, Vrbo &amp; Booking.com CSVs Never Line Up Out of the Box</h2>
-        <p>
-          Every booking platform exports a completely different column layout, date format, and tax remittance rule. Before you total a single column,
-          check how each channel behaves inside your county return:
-        </p>
-
-        <div class="responsive-table-wrap table-full-height" tabindex="0" role="region" aria-labelledby="platform-table-caption">
-          <table class="county-table" style="--col-2: 'Typical Local Tax Role'; --col-3: 'CSV Trap to Watch'; --col-4: 'How BedTaxCSV Handles It';">
-            <caption id="platform-table-caption">Airbnb vs. Vrbo vs. Booking.com vs. Direct CSV Tax Reconciliation Behavior</caption>
-            <thead>
-              <tr>
-                <th scope="col">Platform</th>
-                <th scope="col">Typical Local Tax Role</th>
-                <th scope="col">CSV Trap to Watch</th>
-                <th scope="col">How BedTaxCSV Handles It</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row"><span class="plat-badge plat-airbnb">Airbnb</span></th>
-                <td>Often remits local TOT as a Marketplace Facilitator</td>
-                <td>Mixes bank <em>Payout</em> summary rows with <em>Reservation</em> rows — doubling Excel totals</td>
-                <td>Auto-filters Payout rows into an Audit Trail and deducts short-term stays on Line 3</td>
-              </tr>
-              <tr>
-                <th scope="row"><span class="plat-badge plat-vrbo">Vrbo</span></th>
-                <td>Varies by county (often remits state tax only, leaving county TOT to host)</td>
-                <td>Partial guest refunds appear as separate negative adjustment rows</td>
-                <td>Nets partial refunds into the exact month and alerts you if local remittance is unchecked</td>
-              </tr>
-              <tr>
-                <th scope="row"><span class="plat-badge plat-booking">Booking.com</span></th>
-                <td>Usually does <strong>not</strong> remit US municipal bed tax; host collects &amp; files</td>
-                <td>Includes <code>cancelled_by_guest</code> $0 rows and repeating-decimal splits</td>
-                <td>Skips $0 cancellations, flags uncollected city tax, and splits Dec/Jan nights to the penny</td>
-              </tr>
-              <tr>
-                <th scope="row"><span class="plat-badge plat-direct">Direct / PMS</span></th>
-                <td>100% host-collected and host-remitted</td>
-                <td>Custom column names in OwnerRez, Hospitable, Guesty, or Lodgify exports</td>
-                <td>10-second interactive Column Mapper saves your layout cleanly in-browser</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- SECTION 2: 4-LINE WORKSHEET STEP BY STEP -->
-      <section class="guide-section-card">
-        <h2>2. The 4-Line Municipal Reconciliation Workflow (Zero Double-Paying)</h2>
-        <p>
-          Almost every US city and county lodging tax portal (GovOS, MuniServices, Avenu, or paper county returns) asks for the exact same four numbers.
-          Following this order keeps your 1099-K gross income reconciled with your local tax return:
-        </p>
-        <ol class="guide-steps-list">
-          <li class="guide-step-item">
-            <span class="guide-step-num" aria-hidden="true">1</span>
-            <div class="guide-step-body">
-              <h3>Export &amp; clean every channel CSV</h3>
-              <p>Gather your Airbnb, Vrbo, Booking.com, and direct booking CSVs covering the filing month (plus the previous and next few days so cross-month stays aren’t clipped). Exclude bank Payout rows and $0 cancelled bookings.</p>
-            </div>
-          </li>
-          <li class="guide-step-item">
-            <span class="guide-step-num" aria-hidden="true">2</span>
-            <div class="guide-step-body">
-              <h3>Report combined prorated receipts on Line 1 (Gross Rental Receipts)</h3>
-              <p>Split every cross-month stay by occupied night so only nights physically stayed inside the filing month count toward Line 1 — including Airbnb stays. Reporting true gross revenue on Line 1 prevents audit letters when counties compare returns against annual 1099-K filings.</p>
-            </div>
-          </li>
-          <li class="guide-step-item">
-            <span class="guide-step-num" aria-hidden="true">3</span>
-            <div class="guide-step-body">
-              <h3>Deduct exemptions on Line 2 and facilitator channels on Line 3</h3>
-              <p>Put 30+ night (or county-specific) long-term stays and any non-taxable fees on <strong>Line 2</strong> first. Never deduct a 30+ night Airbnb stay on both Line 2 and Line 3! Then put remaining short-term receipts for platforms that remit locally on <strong>Line 3</strong>.</p>
-            </div>
-          </li>
-          <li class="guide-step-item">
-            <span class="guide-step-num" aria-hidden="true">4</span>
-            <div class="guide-step-body">
-              <h3>Pay local tax ONLY on Line 4 (Net Taxable Receipts)</h3>
-              <p><code>Line 1 &minus; Line 2 &minus; Line 3 = Line 4</code>. Multiply Line 4 by your local county rate so you remit tax strictly for your unremitted Vrbo, Booking.com, and direct stays — never twice on Airbnb.</p>
-            </div>
-          </li>
-        </ol>
-      </section>
-
-      <!-- SECTION 3: 3 COSTLY DOUBLE-TAX TRAPS -->
-      <section class="guide-section-card">
-        <h2>3. Three Expensive Multi-Channel Mistakes Hosts Catch with BedTaxCSV</h2>
-        <div class="drift-compare-grid">
-          <div class="drift-box drift-bad">
-            <h3>Mistake: Paying Tax on Full Gross ($10,288.60)</h3>
-            <p style="margin:0 0 0.4rem;">Multiplying combined Dec CSV revenue by 10.5% charges <strong>$1,080.30</strong> — overpaying <strong>$656.87</strong> on a 34-night exempt stay and Airbnb-remitted bookings.</p>
-            <p style="margin:0;">Also common: forgetting to delete Airbnb <em>Payout</em> rows doubles gross income immediately.</p>
-          </div>
-          <div class="drift-box drift-good">
-            <h3>Reconciled 4-Line Return ($423.43 Due)</h3>
-            <p style="margin:0 0 0.4rem;">Line 2 removes the 34-night exempt stay (<strong>-$2,832.35</strong>) and Line 3 removes Airbnb’s remitted short-term stays (<strong>-$3,423.58</strong>).</p>
-            <p style="margin:0;">Host remits strictly <strong>$423.43</strong> for Vrbo + Booking.com — balanced to the exact cent ✓</p>
-          </div>
-        </div>
-
-        <div class="guide-callout">
-          <strong>Watch the “Vrbo State-Only” Gap:</strong> Do not assume Vrbo remits county TOT just because Vrbo collects state sales tax.
-          Check your Vrbo payout detail sheet; if local county bed tax is passed through to you, leave Vrbo unchecked in Step 2 so BedTaxCSV calculates the exact remittance due.
-        </div>
-      </section>
-
-      <!-- CTA CARD -->
-      <section class="guide-cta-card">
-        <p class="eyebrow">ZERO FILE UPLOADS · BUILT FOR MULTI-PLATFORM HOSTS</p>
-        <h2>Reconcile Airbnb, Vrbo &amp; Booking.com in One Click</h2>
-        <p>
-          Drop all your platform CSVs together in BedTaxCSV. Instantly spot payout duplicates, split cross-month nights, deduct facilitator-remitted taxes on Line 3, and export an audit-ready PDF or live-formula Excel sheet.
-        </p>
-        <div class="guide-hero-actions" style="justify-content:center;">
-          <a href="index.html?demo=1" class="btn btn-primary btn-lg">Try Live 3-Platform Demo</a>
-          <a href="index.html#workspace-setup" class="btn btn-outline btn-lg">Launch Free Reconciler</a>
-        </div>
-      </section>
-
-      <!-- FAQ -->
-      <section class="guide-section-card">
-        <h2>Frequently Asked Questions</h2>
-        <dl class="guide-faq-grid">
-          <div class="guide-faq-item">
-            <dt>Why do hosts accidentally double-pay occupancy tax when listing on Airbnb and Vrbo?</dt>
-            <dd>
-              Hosts often total gross payouts across Airbnb, Vrbo, and Booking.com and multiply the full sum by their county bed tax rate — forgetting to enter Airbnb’s short-term receipts on Line 3 as Marketplace Facilitator deductions even though Airbnb already paid the county.
-            </dd>
-          </div>
-          <div class="guide-faq-item">
-            <dt>Does Vrbo automatically remit county occupancy tax everywhere?</dt>
-            <dd>
-              No. Vrbo’s local tax collection varies county by county. In several major California and Florida counties, Airbnb remits local TOT/TDT directly while Vrbo may only remit state sales tax or pass county bed tax to the host. BedTaxCSV lets you toggle each channel independently per county.
-            </dd>
-          </div>
-          <div class="guide-faq-item">
-            <dt>How should I handle Vrbo partial refunds and Booking.com cancellations?</dt>
-            <dd>
-              Exclude $0 guest cancellations completely and apply partial refunds as negative adjustments in the matching month so you don’t overpay tax on refunded rent. BedTaxCSV handles both automatically and displays every excluded row in a dedicated audit tab.
-            </dd>
-          </div>
-          <div class="guide-faq-item">
-            <dt>What if I also take direct bookings through OwnerRez, Hospitable, or Stripe?</dt>
-            <dd>
-              Drop your direct booking CSV right alongside Airbnb and Vrbo. BedTaxCSV’s 10-second interactive Column Mapper lets you map Check-In, Check-Out, Accommodation, and Fees once and combine direct stays into the exact same 4-line county worksheet.
-            </dd>
-          </div>
-        </dl>
-      </section>
-
-      <!-- RELATED HOST GUIDES -->
-      <section class="related-guides-section" aria-labelledby="related-guides-title">
-        <h2 id="related-guides-title" class="related-guides-heading">More US Short-Term Rental Tax Filing Guides</h2>
-        <div class="related-guides-grid">
-          <a href="airbnb-occupancy-tax-calculator-by-county.html" class="related-guide-card">
-            <span class="related-guide-tag">20 US Counties</span>
-            <strong>Airbnb &amp; Vrbo Occupancy Tax Calculator by County</strong>
-            <span class="related-guide-desc">Compare TOT/HOT/TDT rates, exemption thresholds, and facilitator rules across 20 top US STR counties.</span>
-          </a>
-          <a href="airbnb-vrbo-cross-month-occupancy-tax-split.html" class="related-guide-card">
-            <span class="related-guide-tag">Cross-Month</span>
-            <strong>How to Split Dec 28 – Jan 4 Stays Across Quarters</strong>
-            <span class="related-guide-desc">Prorate cross-month stays night-by-night across Q4 and Q1 returns with zero 1-cent rounding drift.</span>
-          </a>
-          <a href="zero-dollar-occupancy-tax-filing-proof.html" class="related-guide-card">
-            <span class="related-guide-tag">Zero Returns</span>
-            <strong>How to File a $0 Occupancy Tax Return When Airbnb Remits</strong>
-            <span class="related-guide-desc">Avoid $50–$250 failure-to-file penalties with proper Line 1–4 zero-filing audit documentation.</span>
-          </a>
-        </div>
-      </section>
+      <section class="guide-section-card"><h2>What if the same platform covers only some stays?</h2><p>The platform setting affects all eligible rows for that channel. Separate the covered and uncovered stays before calculating, then reconcile each group to your records.</p></section>
+      <section class="guide-section-card"><h2>Check the local instructions</h2>
+      <p>For example, the <a href="https://www.countyofmonterey.gov/government/departments-i-z/treasurer-tax-collector/transient-occupancy-tax/frequently-asked-questions" target="_blank" rel="noopener noreferrer">County of Monterey occupancy tax FAQ</a> explains its reporting periods. For your own address, verify the authority, current rate, exemptions and forms directly.</p>
+      <p>The free calculator runs in this browser. Paid exports are worksheets for review. BedTaxCSV does not submit tax returns.</p></section>
     </article>
-
     <footer class="site-footer">
       <div class="footer-inner">
-        <p><strong>BedTaxCSV</strong> — Zero-Upload Occupancy Tax Reconciliation Utility. 100% browser-local — your guest files never leave your device.</p>
+        <p><strong>BedTaxCSV</strong> — Zero-Upload Occupancy Tax Reconciliation Utility. Your CSVs are processed locally.</p>
         <nav class="footer-guides-nav" aria-label="Host occupancy tax guides">
           <a href="index.html">Main Reconciler App</a>
           <span aria-hidden="true">·</span>
-          <a href="airbnb-occupancy-tax-calculator-by-county.html">20-County TOT/HOT Calculator</a>
+          <a href="airbnb-occupancy-tax-calculator-by-county.html">Local rate examples</a>
           <span aria-hidden="true">·</span>
           <a href="airbnb-vrbo-cross-month-occupancy-tax-split.html">Cross-Month Dec/Jan Split</a>
           <span aria-hidden="true">·</span>
           <a href="vrbo-booking-com-tot-tax-reconciliation.html" aria-current="page">Vrbo + Airbnb + Booking Reconciliation</a>
           <span aria-hidden="true">·</span>
-          <a href="zero-dollar-occupancy-tax-filing-proof.html">$0 Occupancy Tax Filing Proof</a>
+          <a href="zero-dollar-occupancy-tax-filing-proof.html">Zero estimate checklist</a>
           <span aria-hidden="true">·</span>
           <a href="https://github.com/Santoro-Capital-UG/bedtaxcsv" target="_blank" rel="noopener noreferrer">GitHub Open Source</a>
         </nav>

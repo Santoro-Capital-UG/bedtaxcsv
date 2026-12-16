@@ -384,9 +384,9 @@ export const JURISDICTION_PRESETS = [
   {
     id: 'zero_filing_all_fac',
     group: 'Verification Templates',
-    label: 'All-OTA Facilitator Check — 10.0% TOT (Mandatory Zero-Filing Proof)',
+    label: 'All platforms selected — 10.0% (zero estimate)',
     config: {
-      jurisdictionName: 'Sample County — Mandatory Zero-Return Verification',
+      jurisdictionName: 'Sample County — all platforms selected',
       propertyName: 'Coastal Pine Retreat',
       accountNumber: 'TOT-ZERO-2026',
       currency: 'USD',
@@ -1132,14 +1132,20 @@ export function ratePercentToDecimal(taxRatePercent) {
 // ---------------------------------------------------------------------------
 // 7. Full Multi-OTA Reconciliation Engine
 // ---------------------------------------------------------------------------
+export function isValidRate(value) {
+  const rate = String(value ?? '').replace(',', '.').trim();
+  return /^(?:[0-9]+(?:\.[0-9]{0,4})?|\.[0-9]{1,4})$/.test(rate) && Number(rate) <= 100;
+}
+
 export function sanitizeConfig(rawConfig = {}) {
   const fac = rawConfig.facilitators || {};
   const minNights = Number.parseInt(rawConfig.longTermMinNights, 10);
   const rawRateStr = String(rawConfig.taxRatePercent ?? DEFAULT_CONFIG.taxRatePercent).replace(',', '.');
-  const rateNum = Number.parseFloat(rawRateStr);
-  const rateStr = Number.isFinite(rateNum) && rateNum >= 0 && rateNum <= 100
-    ? rawRateStr.trim()
-    : DEFAULT_CONFIG.taxRatePercent;
+  if (!isValidRate(rawRateStr)) throw new Error('Use a rate from 0 to 100 with up to four decimal places.');
+  if (rawConfig.longTermExemptionEnabled !== false && rawConfig.longTermMinNights != null &&
+      (!Number.isInteger(Number(rawConfig.longTermMinNights)) || Number(rawConfig.longTermMinNights) < 1 ||
+        Number(rawConfig.longTermMinNights) > 365)) throw new Error('Use 1 to 365 whole nights.');
+  const rateStr = rawRateStr.trim();
 
   return {
     jurisdictionName: String(rawConfig.jurisdictionName || DEFAULT_CONFIG.jurisdictionName).trim(),
@@ -1167,7 +1173,7 @@ export function serializeConfigProfile(config) {
 
 export function parseConfigProfile(jsonText) {
   const parsed = JSON.parse(jsonText);
-  if (!parsed || typeof parsed !== 'object') {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !isValidRate(parsed.taxRatePercent)) {
     throw new Error('Invalid JSON jurisdiction profile.');
   }
   return sanitizeConfig(parsed);
@@ -1397,9 +1403,9 @@ export function reconcileOccupancyTax(inputDatasets, rawConfig = DEFAULT_CONFIG,
 
     if (ps.isFacilitator && ps.facilitatorCents > 0n) {
       warnings.push({
-        severity: 'ok',
-        code: 'DOUBLE_TAX_PREVENTED',
-        message: `Double-tax protection active for ${ps.label}: ${formatCents(ps.facilitatorCents, config.currency)} deducted on Line 3 (est. ${formatCents(calculateTaxCents(ps.facilitatorCents, config.taxRatePercent), config.currency)} remitted by platform). Do not pay this tax a second time.`,
+        severity: 'info',
+        code: 'PLATFORM_ASSUMPTION',
+        message: `${ps.label} is selected for platform remittance. Line 3 excludes ${formatCents(ps.facilitatorCents, config.currency)}. Verify the amount, tax type and filing period against your statement and local requirements.`,
       });
     } else if (!ps.isFacilitator && ps.netTaxableCents > 0n) {
       const gap = ps.taxDueCents - ps.csvTaxCollectedCents;
@@ -1407,13 +1413,13 @@ export function reconcileOccupancyTax(inputDatasets, rawConfig = DEFAULT_CONFIG,
         warnings.push({
           severity: 'warn',
           code: 'UNDER_COLLECTED',
-          message: `${ps.label} is set to Host-Remitted, and CSV shows $0.00 tax collected while estimated tax due is ${formatCents(ps.taxDueCents, config.currency)} — confirm whether you must remit out of payout.`,
+          message: `${ps.label} is set to Host-Remitted, and CSV shows zero tax collected while the estimated amount is ${formatCents(ps.taxDueCents, config.currency)} — confirm whether you must remit out of payout.`,
         });
       } else if (gap > 5n || gap < -5n) {
         warnings.push({
           severity: 'warn',
           code: 'TAX_VARIANCE',
-          message: `${ps.label} CSV collected tax (${formatCents(ps.csvTaxCollectedCents, config.currency)}) differs from calculated tax due (${formatCents(ps.taxDueCents, config.currency)}) by ${formatCents(gap < 0n ? -gap : gap, config.currency)}. Verify platform facilitator status or fee taxability.`,
+          message: `${ps.label} CSV collected tax (${formatCents(ps.csvTaxCollectedCents, config.currency)}) differs from the estimate (${formatCents(ps.taxDueCents, config.currency)}) by ${formatCents(gap < 0n ? -gap : gap, config.currency)}. Verify platform facilitator status or fee taxability.`,
         });
       }
     }
@@ -1423,7 +1429,7 @@ export function reconcileOccupancyTax(inputDatasets, rawConfig = DEFAULT_CONFIG,
     warnings.push({
       severity: 'info',
       code: 'MANDATORY_ZERO_FILING',
-      message: `Net taxable receipts are $0.00 because all short-term revenue was facilitator-remitted (${formatCents(line3FacilitatorCents, config.currency)}). Most municipalities still require a timely $0.00 return — attach the Filing Worksheet PDF as zero-filing proof.`,
+      message: `These settings give a zero taxable base after excluding ${formatCents(line3FacilitatorCents, config.currency)}. Confirm platform payments and ask your local authority whether a return is required.`,
     });
   }
 
@@ -1496,7 +1502,7 @@ export function generateFilingPdf(report, configInput) {
     cmds = [];
     // Header bar
     cmds.push('0.07 0.14 0.25 rg 36 742 540 32 re f');
-    cmds.push('1 1 1 rg BT /F2 12 Tf 46 754 Td (BedTaxCSV -- Municipal Occupancy Tax Filing Worksheet) Tj ET');
+    cmds.push(`1 1 1 rg BT /F2 12 Tf 46 754 Td (BedTaxCSV -- Occupancy Tax Estimate${report.isSample ? ' -- SAMPLE' : ''}) Tj ET`);
     cmds.push(`0.82 0.89 0.98 rg BT /F1 9 Tf 410 755 Td (Period: ${pdfAscii(periodLabel)}) Tj ET`);
     y = 724;
     if (continuationTitle) {
@@ -1544,7 +1550,7 @@ export function generateFilingPdf(report, configInput) {
   y = 644;
 
   // 4-NUMBER MUNICIPAL FILING SUMMARY BOX
-  drawText(36, y, '1. MUNICIPAL FILING SUMMARY (4-NUMBER WORKSHEET)', { font: 'F2', size: 10.5, color: '0.07 0.14 0.25' });
+  drawText(36, y, '1. OCCUPANCY TAX ESTIMATE (SELECTED PERIOD)', { font: 'F2', size: 10.5, color: '0.07 0.14 0.25' });
   y -= 10;
 
   const boxHeight = s.isMandatoryZeroFiling ? 136 : 114;
@@ -1555,8 +1561,8 @@ export function generateFilingPdf(report, configInput) {
   const summaryLines = [
     ['Line 1. Gross Rental Receipts (Period Prorated Accommodation + Fees)', fmt(s.line1GrossCents), false],
     [`Line 2. Less: Exempt Receipts (Long-Term: ${fmt(s.longTermExemptCents)} | Non-Taxable Fees: ${fmt(s.nonTaxableFeesCents)})`, `-${fmt(s.line2ExemptCents)}`, false],
-    ['Line 3. Less: Marketplace Facilitator-Remitted Short-Term Receipts', `-${fmt(s.line3FacilitatorCents)}`, false],
-    ['Line 4. Net Taxable Rental Receipts (Line 1 - Line 2 - Line 3)', fmt(s.line4NetTaxableCents), true],
+    ['Line 3. Less receipts assumed to be covered by platforms', `-${fmt(s.line3FacilitatorCents)}`, false],
+    ['Line 4. Taxable base (1 minus 2 minus 3)', fmt(s.line4NetTaxableCents), true],
   ];
 
   for (const [label, val, bold] of summaryLines) {
@@ -1568,7 +1574,7 @@ export function generateFilingPdf(report, configInput) {
 
   // Highlighted Tax Due Row
   cmds.push(`0.91 0.95 1 rg 38 ${rowY - 8} 536 22 re f`);
-  drawText(48, rowY - 1, `TOTAL OCCUPANCY TAX DUE TO MUNICIPALITY (${config.taxRatePercent}% x Line 4)`, {
+  drawText(48, rowY - 1, `ESTIMATED TAX FOR THE PERIOD (${config.taxRatePercent}% x Line 4)`, {
     font: 'F2',
     size: 10,
     color: '0.05 0.22 0.48',
@@ -1581,7 +1587,7 @@ export function generateFilingPdf(report, configInput) {
     drawText(
       54,
       rowY + 2,
-      `MANDATORY ZERO-FILING PROOF: $0.00 Host Tax Due -- All ${fmt(s.line3FacilitatorCents)} short-term receipts remitted by Marketplace Facilitator.`,
+      `ZERO ESTIMATE. Confirm platform remittances and any local filing requirement.`,
       { font: 'F2', size: 8, color: '0.06 0.42 0.22' }
     );
   }
@@ -1599,7 +1605,7 @@ export function generateFilingPdf(report, configInput) {
   drawRight(358, y, 'Exempt', { font: 'F2', size: 8.2 });
   drawRight(432, y, 'Facilitator', { font: 'F2', size: 8.2 });
   drawRight(502, y, 'Net Taxable', { font: 'F2', size: 8.2 });
-  drawRight(570, y, 'Tax Due', { font: 'F2', size: 8.2 });
+  drawRight(570, y, 'Est. tax', { font: 'F2', size: 8.2 });
   y -= 16;
 
   for (const ps of report.platformSummaries) {
@@ -1636,17 +1642,21 @@ export function generateFilingPdf(report, configInput) {
     y -= 15;
 
     for (const c of report.crossMonthConflicts) {
-      ensureSpace(22, '3. CROSS-MONTH PRORATION SCHEDULE (CONT.)');
-      const splitDesc = c.splits
-        .map((sp) => `${sp.period}: ${sp.periodNights}n (${fmt(sp.grossCents)})`)
-        .join(' | ');
-      drawText(42, y, trunc(c.reservationId, 13), { font: 'F3', size: 7.8 });
-      drawText(112, y, PLATFORM_LABELS[c.platform], { size: 8 });
-      drawText(170, y, `${c.checkInIso}..${c.checkOutIso} (${c.totalNights}n)`, { size: 7.8 });
-      drawText(286, y, trunc(splitDesc, 44), { size: 7.6 });
-      drawRight(570, y, `${fmt(c.origGrossCents)} ${c.exactMatch ? '[OK]' : '[ERR]'}`, { font: 'F3', size: 7.8 });
-      drawLine(36, y - 4, 576, y - 4, 0.35);
-      y -= 14;
+      // Show each month in full. A combined, truncated line can hide the last dollar amount.
+      for (let i = 0; i < c.splits.length; i++) {
+        const sp = c.splits[i];
+        const continued = y - 14 < 56;
+        if (continued) newPage('3. CROSS-MONTH PRORATION SCHEDULE (CONT.)');
+        if (i === 0 || continued) {
+          drawText(42, y, trunc(c.reservationId, 13), { font: 'F3', size: 7.8 });
+          drawText(112, y, PLATFORM_LABELS[c.platform], { size: 8 });
+          drawText(170, y, `${c.checkInIso} to ${c.checkOutIso}`, { size: 7.8 });
+          drawRight(570, y, `${fmt(c.origGrossCents)} ${c.exactMatch ? '[OK]' : '[ERR]'}`, { font: 'F3', size: 7.8 });
+        }
+        drawText(286, y, `${sp.period}  ${sp.periodNights}n  ${fmt(sp.grossCents)}`, { font: 'F3', size: 7.6 });
+        if (i === c.splits.length - 1) drawLine(36, y - 4, 576, y - 4, 0.35);
+        y -= 14;
+      }
     }
   }
 
@@ -1667,7 +1677,7 @@ export function generateFilingPdf(report, configInput) {
     drawRight(372, y, 'Gross', { font: 'F2', size: 7.8 });
     drawRight(438, y, 'Exempt/Fac', { font: 'F2', size: 7.8 });
     drawRight(506, y, 'Net Tax.', { font: 'F2', size: 7.8 });
-    drawRight(572, y, 'Tax Due', { font: 'F2', size: 7.8 });
+    drawRight(572, y, 'Est. tax', { font: 'F2', size: 7.8 });
     y -= 15;
   };
 
@@ -1680,7 +1690,7 @@ export function generateFilingPdf(report, configInput) {
     }
     const ded = sl.exemptCents + sl.facilitatorDeductedCents;
     drawText(40, y, sl.period, { font: 'F3', size: 7.6 });
-    drawText(84, y, trunc(PLATFORM_LABELS[sl.platform], 10), { size: 7.8 });
+    drawText(84, y, trunc(PLATFORM_LABELS[sl.platform], 11), { size: 7.8 });
     drawText(138, y, trunc(sl.reservationId, 12), { font: 'F3', size: 7.5 });
     drawText(206, y, trunc(sl.guest, 16), { size: 7.8 });
     drawRight(308, y, `${sl.periodNights}/${sl.totalNights}`, { font: 'F3', size: 7.5 });
@@ -1894,7 +1904,7 @@ function cellNum(ref, numStr, style = 0) {
 }
 
 function cellFormula(ref, formula, cachedValue, style = 0) {
-  return `<c r="${ref}"${style ? ` s="${style}"` : ''}><f>${xmlEscape(formula)}</f><v>${xmlEscape(cachedValue)}</v></c>`;
+  return `<c r="${ref}"${typeof cachedValue === "string" && !Number.isFinite(Number(cachedValue)) ? ' t="str"' : ''}${style ? ` s="${style}"` : ''}><f>${xmlEscape(formula)}</f><v>${xmlEscape(cachedValue)}</v></c>`;
 }
 
 function wrapWorksheet(rowsXml, colWidths = []) {
@@ -1932,7 +1942,7 @@ export function generateFilingXlsx(report, configInput) {
     '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
     '<numFmts count="2">' +
     '<numFmt numFmtId="164" formatCode="#,##0.00"/>' +
-    '<numFmt numFmtId="165" formatCode="0.00%"/>' +
+    '<numFmt numFmtId="165" formatCode="0.00##%"/>' +
     '</numFmts>' +
     '<fonts count="3">' +
     '<font><sz val="10"/><name val="Calibri"/></font>' +
@@ -1964,26 +1974,26 @@ export function generateFilingXlsx(report, configInput) {
 
   // --- SHEET 1: Filing Summary (driven by LIVE Excel formulas referencing Bookings Ledger!) ---
   const s1Rows = [];
-  s1Rows.push(`<row r="1">${cellStr('A1', 'BedTaxCSV — Municipal Occupancy Tax Filing Summary', 1)}</row>`);
+  s1Rows.push(`<row r="1">${cellStr('A1', 'BedTaxCSV — Occupancy tax estimate' + (report.isSample ? ' (sample)' : ''), 1)}</row>`);
   s1Rows.push(`<row r="2">${cellStr('A2', DISCLAIMER_TEXT)}</row>`);
-  s1Rows.push(`<row r="4">${cellStr('A4', 'Jurisdiction', 1)}${cellStr('B4', config.jurisdictionName)}${cellStr('C4', 'Filing Period', 1)}${cellStr('D4', report.periodFilter)}</row>`);
-  s1Rows.push(`<row r="5">${cellStr('A5', 'Property / Unit', 1)}${cellStr('B5', config.propertyName || 'All Properties')}${cellStr('C5', 'Occupancy Tax Rate', 1)}${cellNum('D5', String(rateDec), 5)}</row>`);
+  s1Rows.push(`<row r="4">${cellStr('A4', 'Jurisdiction', 1)}${cellStr('B4', config.jurisdictionName)}${cellStr('C4', 'Period', 1)}${cellStr('D4', report.periodFilter)}</row>`);
+  s1Rows.push(`<row r="5">${cellStr('A5', 'Property / Unit', 1)}${cellStr('B5', config.propertyName || 'All Properties')}${cellStr('C5', 'Tax rate', 1)}${cellNum('D5', String(rateDec), 5)}</row>`);
   s1Rows.push(`<row r="6">${cellStr('A6', 'Permit / Account #', 1)}${cellStr('B6', config.accountNumber || 'N/A')}${cellStr('C6', 'Currency', 1)}${cellStr('D6', config.currency)}</row>`);
 
-  s1Rows.push(`<row r="8">${cellStr('A8', 'Filing Line', 2)}${cellStr('B8', 'Description', 2)}${cellStr('C8', 'Amount', 2)}${cellStr('D8', 'Audit Note', 2)}</row>`);
+  s1Rows.push(`<row r="8">${cellStr('A8', 'Line', 2)}${cellStr('B8', 'Description', 2)}${cellStr('C8', 'Amount', 2)}${cellStr('D8', 'Notes', 2)}</row>`);
 
   const fLine1 = hasSlices ? `SUM('Bookings Ledger'!M2:M${lastLedgerRow})` : '0';
   const fLine2 = hasSlices ? `SUM('Bookings Ledger'!N2:N${lastLedgerRow})` : '0';
   const fLine3 = hasSlices ? `SUM('Bookings Ledger'!O2:O${lastLedgerRow})` : '0';
 
-  s1Rows.push(`<row r="9">${cellStr('A9', 'Line 1')}${cellStr('B9', 'Gross Rental Receipts (Prorated Accommodation + Fees)')}${cellFormula('C9', fLine1, centsToDecimalString(s.line1GrossCents), 3)}${cellStr('D9', `${s.totalPeriodNights} occupied nights`)}</row>`);
-  s1Rows.push(`<row r="10">${cellStr('A10', 'Line 2')}${cellStr('B10', `Less: Exempt Receipts (Long-Term >= ${config.longTermMinNights}n & Non-Taxable Fees)`)}${cellFormula('C10', fLine2, centsToDecimalString(s.line2ExemptCents), 3)}${cellStr('D10', `LT: ${centsToDecimalString(s.longTermExemptCents)} | Fees: ${centsToDecimalString(s.nonTaxableFeesCents)}`)}</row>`);
-  s1Rows.push(`<row r="11">${cellStr('A11', 'Line 3')}${cellStr('B11', 'Less: Marketplace Facilitator-Remitted Short-Term Receipts')}${cellFormula('C11', fLine3, centsToDecimalString(s.line3FacilitatorCents), 3)}${cellStr('D11', 'Deducted to prevent double taxation')}</row>`);
-  s1Rows.push(`<row r="12">${cellStr('A12', 'Line 4', 6)}${cellStr('B12', 'Net Taxable Rental Receipts (Line 1 - Line 2 - Line 3)', 6)}${cellFormula('C12', 'C9-C10-C11', centsToDecimalString(s.line4NetTaxableCents), 4)}${cellStr('D12', s.isMandatoryZeroFiling ? 'MANDATORY ZERO-FILING RETURN' : 'Taxable base', 6)}</row>`);
-  s1Rows.push(`<row r="13">${cellStr('A13', 'TAX DUE', 6)}${cellStr('B13', 'Total Occupancy Tax Due to Municipality (Line 4 * Tax Rate)', 6)}${cellFormula('C13', 'ROUND(C12*D5,2)', centsToDecimalString(s.taxDueCents), 4)}${cellStr('D13', `Rate: ${config.taxRatePercent}%`, 6)}</row>`);
+  s1Rows.push(`<row r="9">${cellStr('A9', 'Line 1')}${cellStr('B9', 'Rental receipts including fees')}${cellFormula('C9', fLine1, centsToDecimalString(s.line1GrossCents), 3)}${cellStr('D9', `${s.totalPeriodNights} occupied nights`)}</row>`);
+  s1Rows.push(`<row r="10">${cellStr('A10', 'Line 2')}${cellStr('B10', `Less exemptions (${config.longTermExemptionEnabled ? config.longTermMinNights + '+ nights and fees' : 'fees only'})`)}${cellFormula('C10', fLine2, centsToDecimalString(s.line2ExemptCents), 3)}${cellStr('D10', `LT: ${centsToDecimalString(s.longTermExemptCents)} | Fees: ${centsToDecimalString(s.nonTaxableFeesCents)}`)}</row>`);
+  s1Rows.push(`<row r="11">${cellStr('A11', 'Line 3')}${cellStr('B11', 'Less selected platform receipts')}${cellFormula('C11', fLine3, centsToDecimalString(s.line3FacilitatorCents), 3)}${cellStr('D11', 'Check platform statements')}</row>`);
+  s1Rows.push(`<row r="12">${cellStr('A12', 'Line 4', 6)}${cellStr('B12', 'Taxable base (1 minus 2 minus 3)', 6)}${cellFormula('C12', 'C9-C10-C11', centsToDecimalString(s.line4NetTaxableCents), 4)}${cellStr('D12', s.isMandatoryZeroFiling ? 'Check local filing rules' : 'Based on your settings', 6)}</row>`);
+  s1Rows.push(`<row r="13">${cellStr('A13', 'ESTIMATE', 6)}${cellStr('B13', 'Period estimate (base × rate)', 6)}${cellFormula('C13', 'ROUND(C12*D5,2)', centsToDecimalString(s.taxDueCents), 4)}${cellStr('D13', 'Rounded once per period', 6)}</row>`);
 
   // Platform Breakdown Table on Sheet 1 with SUMIF + SUM formulas
-  s1Rows.push(`<row r="16">${cellStr('A16', 'Platform', 2)}${cellStr('B16', 'Remittance Mode', 2)}${cellStr('C16', 'Period Nights', 2)}${cellStr('D16', 'Gross Receipts', 2)}${cellStr('E16', 'Exempt', 2)}${cellStr('F16', 'Facilitator Ded.', 2)}${cellStr('G16', 'Net Taxable', 2)}${cellStr('H16', 'Tax Due', 2)}</row>`);
+  s1Rows.push(`<row r="16">${cellStr('A16', 'Platform', 2)}${cellStr('B16', 'Remittance Mode', 2)}${cellStr('C16', 'Period Nights', 2)}${cellStr('D16', 'Gross Receipts', 2)}${cellStr('E16', 'Exempt', 2)}${cellStr('F16', 'Facilitator Ded.', 2)}${cellStr('G16', 'Net Taxable', 2)}${cellStr('H16', 'Est. tax', 2)}</row>`);
   let pr = 17;
   for (const ps of report.platformSummaries) {
     const pName = ps.label;
@@ -2017,11 +2027,13 @@ export function generateFilingXlsx(report, configInput) {
       cellFormula(`E${pr}`, `SUM(E17:E${pr - 1})`, centsToDecimalString(s.line2ExemptCents), 4) +
       cellFormula(`F${pr}`, `SUM(F17:F${pr - 1})`, centsToDecimalString(s.line3FacilitatorCents), 4) +
       cellFormula(`G${pr}`, `SUM(G17:G${pr - 1})`, centsToDecimalString(s.line4NetTaxableCents), 4) +
-      cellFormula(`H${pr}`, `SUM(H17:H${pr - 1})`, centsToDecimalString(s.taxDueCents), 4) +
+      cellFormula(`H${pr}`, 'C13', centsToDecimalString(s.taxDueCents), 4) +
     '</row>'
   );
 
-  const sheet1Xml = wrapWorksheet(s1Rows, [20, 44, 18, 22, 16, 18, 16, 16]);
+  // Round the combined base once. Adding individual estimates can introduce cent differences.
+  s1Rows.push(`<row r="${pr + 2}">${cellStr(`A${pr + 2}`, 'The period estimate uses the total taxable base. Rounded platform and booking estimates may add up to a different amount.')}</row>`);
+  const sheet1Xml = wrapWorksheet(s1Rows, [21, 48, 18, 32, 16, 19, 16, 16]);
 
   // --- SHEET 2: Bookings Ledger (every prorated slice + row formulas + SUM totals row) ---
   const ledgerHeaders = [
@@ -2062,7 +2074,7 @@ export function generateFilingXlsx(report, configInput) {
         cellNum(`N${r}`, centsToDecimalString(sl.exemptCents), 3) +
         cellNum(`O${r}`, centsToDecimalString(sl.facilitatorDeductedCents), 3) +
         cellFormula(`P${r}`, `M${r}-N${r}-O${r}`, centsToDecimalString(sl.netTaxableCents), 3) +
-        cellNum(`Q${r}`, String(rateDec), 5) +
+        cellFormula(`Q${r}`, "'Filing Summary'!$D$5", String(rateDec), 5) +
         cellFormula(`R${r}`, `ROUND(P${r}*Q${r},2)`, centsToDecimalString(sl.estimatedTaxDueCents), 3) +
         cellNum(`S${r}`, centsToDecimalString(sl.taxCollectedCents), 3) +
         cellStr(`T${r}`, sl.flags.join('; ')) +
@@ -2089,13 +2101,13 @@ export function generateFilingXlsx(report, configInput) {
       cellFormula(`O${totRow}`, rng('O'), centsToDecimalString(s.line3FacilitatorCents), 4) +
       cellFormula(`P${totRow}`, rng('P'), centsToDecimalString(s.line4NetTaxableCents), 4) +
       cellStr(`Q${totRow}`, '', 6) +
-      cellFormula(`R${totRow}`, rng('R'), centsToDecimalString(s.taxDueCents), 4) +
+      cellFormula(`R${totRow}`, "'Filing Summary'!C13" , centsToDecimalString(s.taxDueCents), 4) +
       cellFormula(`S${totRow}`, rng('S'), centsToDecimalString(s.csvTaxCollectedTotalCents), 4) +
-      cellStr(`T${totRow}`, 'Live SUM formulas', 6) +
+      cellStr(`T${totRow}`, 'Estimate rounded once per period', 6) +
     '</row>'
   );
 
-  const sheet2Xml = wrapWorksheet(s2Rows, [11, 14, 16, 18, 22, 13, 13, 12, 13, 16, 16, 15, 15, 15, 16, 15, 10, 14, 16, 32]);
+  const sheet2Xml = wrapWorksheet(s2Rows, [13, 16, 19, 22, 25, 16, 16, 16, 16, 22, 21, 21, 18, 19, 18, 16, 14, 15, 21, 48]);
 
   // --- SHEET 3: Cross-Month Splits (audit verification sheet) ---
   const cmHeaders = [
@@ -2128,8 +2140,8 @@ export function generateFilingXlsx(report, configInput) {
           cellNum(`I${cmr}`, centsToDecimalString(sp.grossCents), 3) +
           (idx === 0 ? cellNum(`J${cmr}`, centsToDecimalString(c.origGrossCents), 3) : cellStr(`J${cmr}`, '')) +
           (idx === 0
-            ? cellFormula(`K${cmr}`, `IF(ROUND(SUM(I${startRow}:I${endRow})-J${cmr},2)=0,"EXACT MATCH","MISMATCH")`, 'EXACT MATCH')
-            : cellStr(`K${cmr}`, 'See group proof')) +
+            ? cellFormula(`K${cmr}`, `IF(ROUND(SUM(I${startRow}:I${endRow})-J${cmr},2)=0,"EXACT MATCH","MISMATCH")`, c.exactMatch ? 'EXACT MATCH' : 'MISMATCH')
+            : cellStr(`K${cmr}`, 'See first row')) +
         '</row>'
       );
       cmr++;
@@ -2145,11 +2157,11 @@ export function generateFilingXlsx(report, configInput) {
       cellFormula(`H${cmr}`, hasCm ? `SUM(H2:H${cmr - 1})` : '0', String(report.crossMonthConflicts.reduce((a, c) => a + c.totalNights, 0)), 7) +
       cellFormula(`I${cmr}`, hasCm ? `SUM(I2:I${cmr - 1})` : '0', centsToDecimalString(totalCmProrated), 4) +
       cellFormula(`J${cmr}`, hasCm ? `SUM(J2:J${cmr - 1})` : '0', centsToDecimalString(totalCmProrated), 4) +
-      cellStr(`K${cmr}`, 'Zero-penny drift', 6) +
+      cellStr(`K${cmr}`, 'Check each group', 6) +
     '</row>'
   );
 
-  const sheet3Xml = wrapWorksheet(s3Rows, [16, 14, 18, 13, 13, 12, 16, 13, 20, 22, 18]);
+  const sheet3Xml = wrapWorksheet(s3Rows, [18, 16, 20, 17, 18, 16, 19, 16, 24, 26, 22]);
 
   const contentTypesXml =
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +

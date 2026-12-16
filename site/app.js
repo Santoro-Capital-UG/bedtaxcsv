@@ -10,6 +10,7 @@ import {
   parseConfigProfile,
   reconcileOccupancyTax,
   sanitizeConfig,
+  isValidRate,
   serializeConfigProfile,
   verifyLicenseKey,
 } from './core.js';
@@ -274,7 +275,7 @@ function populatePresets() {
   let html = '';
   for (const [groupName, presets] of groups.entries()) {
     const options = presets
-      .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.label)}</option>`)
+      .map((p) => `<option value="${escapeHtml(p.id)}">Example · ${escapeHtml(p.label)}</option>`)
       .join('');
     html += `<optgroup label="${escapeHtml(groupName)} (${presets.length})">${options}</optgroup>`;
   }
@@ -300,7 +301,25 @@ function writeConfigToForm() {
   $('cfg-fac-direct').checked = c.facilitators.direct;
 }
 
+function settingsReady() {
+  const validRate = isValidRate($('cfg-rate').value);
+  const nights = Number($('cfg-lt-nights').value);
+  const validNights = !$('cfg-lt-enabled').checked || (Number.isInteger(nights) && nights >= 1 && nights <= 365);
+  const valid = validRate && validNights;
+  $('cfg-rate').setAttribute('aria-invalid', String(!validRate));
+  $('cfg-lt-nights').setAttribute('aria-invalid', String(!validNights));
+  const alert = $('settings-warning');
+  alert.hidden = valid;
+  alert.textContent = !validRate ? 'Enter a tax rate from 0 to 100 with up to four decimal places.' :
+    (!validNights ? 'Use 1 to 365 whole nights for the exemption.' : '');
+  $('btn-export-profile').disabled = !valid;
+  $('results-section').hidden = !valid;
+  if (!valid) state.report = null;
+  return valid;
+}
+
 function readConfigFromForm() {
+  if (!settingsReady()) return;
   state.config = sanitizeConfig({
     jurisdictionName: $('cfg-jurisdiction').value,
     propertyName: $('cfg-property').value,
@@ -325,11 +344,25 @@ function readConfigFromForm() {
 // ---------------------------------------------------------------------------
 // CSV File Ingestion & Column Mapper
 // ---------------------------------------------------------------------------
-function addCsvText(filename, rawText, { openMapperIfNeeded = true, render = true } = {}) {
+function canLoadSample() {
+  if (!state.files.some((f) => !f.sample)) return true;
+  showToast('Clear your CSV files before loading sample data.');
+  return false;
+}
+
+function addCsvText(filename, rawText, { openMapperIfNeeded = true, render = true, sample = false } = {}) {
+  // Synthetic demo receipts must never enter a host's figures.
+  if (!sample && state.files.some((f) => f.sample)) {
+    state.files = state.files.filter((f) => !f.sample);
+    state.periodFilter = 'ALL';
+    document.body.classList.remove('demo-focus');
+    showToast('Sample rows removed. Check your settings before using your figures.');
+  }
   const parsed = normalizeBookingsFromCsv({ text: rawText, filename });
   const item = {
     id: `f${fileCounter++}`,
     filename,
+    sample,
     rawText,
     platformOverride: null,
     mappingOverride: null,
@@ -351,15 +384,16 @@ function addCsvText(filename, rawText, { openMapperIfNeeded = true, render = tru
 }
 
 function loadFullDemo({ resetToDefaultPreset = false, scrollToResults = true, instantScroll = false, silent = false } = {}) {
+  if (!canLoadSample()) return;
   if (resetToDefaultPreset) {
     state.config = sanitizeConfig(DEFAULT_CONFIG);
     writeConfigToForm();
     $('preset-select').value = 'monterey_ca';
   }
   state.periodFilter = '2026-12';
-  addCsvText('airbnb_q4_2026.csv', SAMPLE_CSVS['airbnb_q4_2026.csv'], { openMapperIfNeeded: false, render: false });
-  addCsvText('vrbo_q4_2026.csv', SAMPLE_CSVS['vrbo_q4_2026.csv'], { openMapperIfNeeded: false, render: false });
-  addCsvText('booking_q4_2026.csv', SAMPLE_CSVS['booking_q4_2026.csv'], { openMapperIfNeeded: false, render: false });
+  addCsvText('airbnb_q4_2026.csv', SAMPLE_CSVS['airbnb_q4_2026.csv'], { openMapperIfNeeded: false, render: false, sample: true });
+  addCsvText('vrbo_q4_2026.csv', SAMPLE_CSVS['vrbo_q4_2026.csv'], { openMapperIfNeeded: false, render: false, sample: true });
+  addCsvText('booking_q4_2026.csv', SAMPLE_CSVS['booking_q4_2026.csv'], { openMapperIfNeeded: false, render: false, sample: true });
   recomputeAndRender({ autoSelectPeriod: true });
 
   if (!silent) {
@@ -433,7 +467,7 @@ function renderFileList() {
     clearBtn.hidden = true;
     if (autoSummary) autoSummary.hidden = false;
     list.innerHTML =
-      '<p class="empty-hint">No CSV files loaded yet. Drop your exports above or click <strong>Try Sample Q4 Filing (3 CSVs)</strong> to inspect a live reconciliation.</p>';
+      '<p class="empty-hint">No CSV files loaded yet. Drop your exports above or click <strong>Try 3 sample CSVs</strong> to inspect a live reconciliation.</p>';
     return;
   }
   clearBtn.hidden = false;
@@ -450,7 +484,7 @@ function renderFileList() {
       return `
         <div class="file-item ${p.needsManualMapping ? 'needs-map' : ''}">
           <div class="file-meta">
-            <div class="file-name">${escapeHtml(f.filename)}</div>
+            <div class="file-name">${f.sample ? "Sample · " : ""}${escapeHtml(f.filename)}</div>
             <div class="file-sub">
               <span class="${badgeCls}">${escapeHtml(PLATFORM_LABELS[plat])}</span>
               <span>${escapeHtml(statusText)}</span>
@@ -467,6 +501,10 @@ function renderFileList() {
 }
 
 function recomputeAndRender({ autoSelectPeriod = false } = {}) {
+  if (!settingsReady()) {
+    renderFileList();
+    return;
+  }
   const datasets = state.files.map((f) => f.parsed);
   const probe = reconcileOccupancyTax(datasets, state.config, 'ALL');
 
@@ -479,6 +517,7 @@ function recomputeAndRender({ autoSelectPeriod = false } = {}) {
   }
 
   state.report = reconcileOccupancyTax(datasets, state.config, state.periodFilter);
+  state.report.isSample = state.files.some((f) => f.sample);
   renderFileList();
   renderPeriodPills(state.report);
   renderWarnings(state.report);
@@ -522,7 +561,7 @@ function renderWarnings(report) {
     box.className = 'warnings-stack';
     return;
   }
-  const labels = { ok: 'Protected:', warn: 'Attention:', danger: 'Warning:', info: 'Audit Info:' };
+  const labels = { ok: 'Check:', warn: 'Attention:', danger: 'Warning:', info: 'Review:' };
   const icons = { ok: '✓', warn: '!', danger: '⚠', info: 'i' };
   const colsClass = report.warnings.length >= 2 ? 'warnings-stack warnings-grid' : 'warnings-stack';
   box.className = colsClass;
@@ -541,14 +580,15 @@ function renderFilingSummary(report) {
   const hasData = report.allSlices.length > 0;
 
   const periodTxt = report.periodFilter === 'ALL' ? 'All Loaded Periods' : `Period ${report.periodFilter}`;
-  $('filing-heading').textContent = `Municipal Filing Summary — ${periodTxt}`;
+  $('filing-heading').textContent = `Tax estimate · ${periodTxt}`;
   const nightsLabel = s.totalPeriodNights === 1 ? '1 occupied night' : `${s.totalPeriodNights} occupied nights`;
-  const staysLabel = s.periodSlicesCount === 1 ? '1 stay' : `${s.periodSlicesCount} stays`;
+  const staysLabel = s.periodSlicesCount === 1 ? '1 row' : `${s.periodSlicesCount} rows`;
   $('filing-sub').textContent = `${report.config.jurisdictionName} · ${report.config.propertyName || 'All Units'} · ${nightsLabel} across ${staysLabel}`;
 
   const auditPill = $('audit-balanced-pill');
   if (auditPill) {
     auditPill.hidden = !hasData;
+    auditPill.textContent = state.files.some((f) => f.sample) ? 'Sample data' : 'Estimate only';
   }
 
   const kpiStrip = $('kpi-strip');
@@ -557,14 +597,14 @@ function renderFilingSummary(report) {
     if (hasData) {
       const remittingPlatforms = report.platformSummaries.filter((p) => p.isFacilitator && p.facilitatorCents > 0n);
       const remittedByLabel = remittingPlatforms.length === 1
-        ? `remitted by ${remittingPlatforms[0].label}`
-        : 'remitted by platform';
+        ? `assigned to ${remittingPlatforms[0].label}`
+        : 'assigned to platform';
       $('kpi-taxdue').textContent = fmt(s.taxDueCents);
       $('kpi-rate-sub').textContent = `${report.config.taxRatePercent}% × ${fmt(s.line4NetTaxableCents)}`;
       $('kpi-saved').textContent = fmt(s.facilitatorTaxRemittedEstCents);
       $('kpi-saved-sub').textContent = `${fmt(s.line3FacilitatorCents)} ${remittedByLabel}`;
       $('kpi-exempt').textContent = fmt(s.line2ExemptCents);
-      $('kpi-exempt-sub').textContent = `${report.config.longTermMinNights}+ night & fee exclusions`;
+      $('kpi-exempt-sub').textContent = report.config.longTermExemptionEnabled ? `${report.config.longTermMinNights}+ night & fee exclusions` : 'Fee exclusions only';
     }
   }
 
@@ -574,7 +614,7 @@ function renderFilingSummary(report) {
   $('meta-line2').textContent = `(${report.config.longTermMinNights}+ night stays: ${fmt(s.longTermExemptCents)} · Non-Taxable Fees: ${fmt(s.nonTaxableFeesCents)})`;
   $('val-line2').textContent = `-${fmt(s.line2ExemptCents)}`;
 
-  $('meta-line3').textContent = `(Est. platform-remitted tax: ${fmt(s.facilitatorTaxRemittedEstCents)})`;
+  $('meta-line3').textContent = `(Estimated platform share of tax ${fmt(s.facilitatorTaxRemittedEstCents)})`;
   $('val-line3').textContent = `-${fmt(s.line3FacilitatorCents)}`;
 
   $('val-line4').textContent = fmt(s.line4NetTaxableCents);
@@ -707,7 +747,7 @@ function renderTables(report) {
   // 1. Cross-Month Conflicts Table
   const cmBody = $('tbody-cross-month');
   if (report.crossMonthConflicts.length === 0) {
-    cmBody.innerHTML = '<tr><td colspan="7" class="muted">No cross-month reservations detected yet. Try Sample Q4 Filing (3 CSVs) or drop your CSVs above.</td></tr>';
+    cmBody.innerHTML = '<tr><td colspan="7" class="muted">No cross-month reservations detected yet. Try 3 sample CSVs or drop your CSVs above.</td></tr>';
   } else {
     cmBody.innerHTML = report.crossMonthConflicts
       .map((c) => {
@@ -827,7 +867,7 @@ function handleExport(kind) {
   if (kind === 'pdf') {
     const pdfBytes = generateFilingPdf(state.report, state.config);
     downloadBlob(pdfBytes, 'application/pdf', `${safeFilenameBase()}.pdf`);
-    showToast('Audit-Ready Municipal Filing PDF downloaded.');
+    showToast('PDF worksheet downloaded.');
   } else if (kind === 'xlsx') {
     const xlsxBytes = generateFilingXlsx(state.report, state.config);
     downloadBlob(
@@ -875,15 +915,18 @@ function init() {
     loadFullDemo({ resetToDefaultPreset: false, scrollToResults: true, instantScroll: false });
   });
   $('btn-demo-airbnb').addEventListener('click', () => {
-    addCsvText('airbnb_q4_2026.csv', SAMPLE_CSVS['airbnb_q4_2026.csv']);
+    if (!canLoadSample()) return;
+    addCsvText('airbnb_q4_2026.csv', SAMPLE_CSVS['airbnb_q4_2026.csv'], { sample: true });
     showToast('Added Airbnb Q4 2026 demo CSV.');
   });
   $('btn-demo-vrbo').addEventListener('click', () => {
-    addCsvText('vrbo_q4_2026.csv', SAMPLE_CSVS['vrbo_q4_2026.csv']);
+    if (!canLoadSample()) return;
+    addCsvText('vrbo_q4_2026.csv', SAMPLE_CSVS['vrbo_q4_2026.csv'], { sample: true });
     showToast('Added Vrbo Q4 2026 demo CSV.');
   });
   $('btn-demo-booking').addEventListener('click', () => {
-    addCsvText('booking_q4_2026.csv', SAMPLE_CSVS['booking_q4_2026.csv']);
+    if (!canLoadSample()) return;
+    addCsvText('booking_q4_2026.csv', SAMPLE_CSVS['booking_q4_2026.csv'], { sample: true });
     showToast('Added Booking.com Q4 2026 demo CSV.');
   });
 
@@ -960,7 +1003,7 @@ function init() {
     writeConfigToForm();
     saveConfig();
     recomputeAndRender();
-    showToast(`Applied preset: ${preset.config.jurisdictionName}`);
+    showToast(`Loaded example settings for ${preset.config.jurisdictionName}`);
   });
 
   $('config-form').addEventListener('input', (e) => {
@@ -1044,11 +1087,11 @@ function init() {
       `Line 2 Less Exempt Receipts: -${fmt(s.line2ExemptCents)}`,
       `Line 3 Less Marketplace Facilitator: -${fmt(s.line3FacilitatorCents)}`,
       `Line 4 Net Taxable Receipts: ${fmt(s.line4NetTaxableCents)}`,
-      `Occupancy Tax Due (${state.config.taxRatePercent}%): ${fmt(s.taxDueCents)}`,
+      `Estimated occupancy tax (${state.config.taxRatePercent}%): ${fmt(s.taxDueCents)}`,
     ].join('\n');
     try {
       await navigator.clipboard.writeText(lines);
-      showToast('4-Number Filing Summary copied to clipboard.');
+      showToast('Worksheet summary copied.');
     } catch {
       showToast('Clipboard unavailable in this context.');
     }
@@ -1099,7 +1142,7 @@ function init() {
           ? 'https://colony-gumroad-hub.andreas-santoro.workers.dev/activate?product=bedtaxcsv-monthly'
           : 'https://colony-gumroad-hub.andreas-santoro.workers.dev/activate?product=bedtaxcsv-pass';
         note.innerHTML =
-          'Opening Gumroad checkout in a new tab. After purchase, convert your Gumroad license key once at our <a href="' + activateUrl + '" target="_blank" rel="noopener"><strong>Activation Hub</strong></a> to receive your signed offline <code>BTXPRO-...</code> key, then paste it below!';
+          'Opening Gumroad checkout in a new tab. Use the order number and email on your receipt at the <a href="' + activateUrl + '" target="_blank" rel="noopener"><strong>Activation Hub</strong></a> to receive your signed offline <code>BTXPRO-...</code> key, then paste it below!';
         return;
       }
       e.preventDefault();

@@ -99,13 +99,13 @@
     <line x1="292" y1="78" x2="620" y2="78" stroke="#D8E4E8"/>
 
     <!-- Eyebrow & Title -->
-    <text x="310" y="42" font-family="'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="8.5" font-weight="700" fill="#0E6B73" letter-spacing="0.8">MONTEREY COUNTY · 10.5% TOT</text>
-    <text x="310" y="63" font-family="'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="800" fill="#162A30">Municipal Filing Worksheet</text>
+    <text x="310" y="42" font-family="'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="8.5" font-weight="700" fill="#0E6B73" letter-spacing="0.8">EXAMPLE RATE · 10.5%</text>
+    <text x="310" y="63" font-family="'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="800" fill="#162A30">Occupancy tax worksheet</text>
     <rect x="534" y="38" width="70" height="22" rx="11" fill="#E6F4F5" stroke="#C4E2E5"/>
     <text x="569" y="52.5" font-family="'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9.5" font-weight="700" fill="#0E6B73" text-anchor="middle">DEC 2026</text>
 
     <!-- Cross-Month Visual Split Bar -->
-    <text x="310" y="99" font-family="'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9.5" font-weight="600" fill="#526A72">NYE Cross-Month Allocation (Dec 28 → Jan 4):</text>
+    <text x="310" y="99" font-family="'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9.5" font-weight="600" fill="#526A72">Three stays across December and January</text>
     <rect x="310" y="108" width="176" height="16" rx="4" fill="#0E6B73"/>
     <rect x="490" y="108" width="114" height="16" rx="4" fill="#EFE5CE" stroke="#DFCFA9"/>
     <text x="398" y="119" font-family="'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="8.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">9 NIGHTS IN DEC (Q4)</text>
@@ -124,7 +124,7 @@
 
     <!-- Line 3 -->
     <rect x="310" y="204" width="294" height="29" rx="6" fill="#FFFFFF"/>
-    <text x="320" y="222.5" font-family="'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#526A72">Line 3 · Platform Remitted (Airbnb)</text>
+    <text x="320" y="222.5" font-family="'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#526A72">Line 3 · Selected platform (Airbnb)</text>
     <text x="594" y="222.5" font-family="ui-monospace, 'SF Mono', monospace" font-size="11.5" font-weight="700" fill="#D95D4B" text-anchor="end">-$3,423.58</text>
 
     <!-- Line 4 Subtotal -->
@@ -136,7 +136,7 @@
     <line x1="310" y1="282" x2="604" y2="282" stroke="#D8E4E8" stroke-dasharray="3 3"/>
 
     <!-- Bottom Total & Verified Seal -->
-    <text x="310" y="304" font-family="'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9" font-weight="700" fill="#526A72" letter-spacing="0.4">NET COUNTY TAX DUE (10.5%)</text>
+    <text x="310" y="304" font-family="'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9" font-weight="700" fill="#526A72" letter-spacing="0.4">ESTIMATED TAX (10.5%)</text>
     <text x="310" y="334" font-family="ui-monospace, 'SF Mono', monospace" font-size="24" font-weight="800" fill="#0E6B73">$423.43</text>
 
     <!-- Verified Seal Badge -->
@@ -144,12 +144,12 @@
       <rect x="0" y="0" width="138" height="42" rx="21" fill="#EDF7F2" stroke="#1B7A58" stroke-width="1.4"/>
       <circle cx="21" cy="21" r="12" fill="#1B7A58"/>
       <path d="M16 21 L19.5 24.5 L26 17.5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="40" y="19" font-family="'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="8.5" font-weight="800" fill="#1B7A58" letter-spacing="0.4">AUDIT-BALANCED</text>
-      <text x="40" y="31.5" font-family="'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="8.5" font-weight="600" fill="#1B7A58">Zero Cent Drift</text>
+      <text x="40" y="19" font-family="'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="8.5" font-weight="800" fill="#1B7A58" letter-spacing="0.4">SAMPLE DATA</text>
+      <text x="40" y="31.5" font-family="'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="8.5" font-weight="600" fill="#1B7A58">Period total</text>
     </g>
 
     <!-- Bottom Coral Savings Callout Strip -->
     <rect x="310" y="350" width="294" height="26" rx="6" fill="#FDF0EE" stroke="#FADAD5"/>
-    <text x="322" y="366.5" font-family="'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9.5" font-weight="700" fill="#C34B3A">Line 3 Protection: Saved $359.48 in double-paid Airbnb tax</text>
+    <text x="322" y="366.5" font-family="'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9.5" font-weight="700" fill="#C34B3A">Line 3 uses the selected platform assumptions.</text>
   </g>
 </svg>

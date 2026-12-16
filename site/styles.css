@@ -3345,3 +3345,9 @@ dialog.modal::backdrop {
     padding: 1.25rem;
   }
 }
+
+/* Preserve a negative sign and its amount as a unit on narrow screens. */
+.guide-worksheet-row .mono { white-space: nowrap; flex: 0 0 auto; }
+#settings-warning { margin: 0.6rem 0; }
+#settings-warning[hidden], #results-section[hidden] { display: none; }
+[aria-invalid="true"] { outline: 2px solid #b34129; outline-offset: 1px; }

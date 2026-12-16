@@ -247,7 +247,7 @@ await test('4-Number Filing Identity, Partial Refund, Fee Toggles & Marketplace 
   assert.ok(repNoFees.summary.nonTaxableFeesCents > 0n);
   assert.ok(repNoFees.summary.line4NetTaxableCents < reportDec.summary.line4NetTaxableCents);
 
-  // All-platform Facilitator mode triggers Mandatory Zero-Filing Proof
+  // All-platform Facilitator mode triggers zero estimate
   const allFacConfig = {
     ...DEFAULT_CONFIG,
     facilitators: { airbnb: true, vrbo: true, booking: true, direct: false },
@@ -280,8 +280,8 @@ await test('Jurisdiction JSON profile export & import preserves all 4 rules', ()
   assert.deepEqual(loaded, custom);
 });
 
-// 7. Zero-Dep Audit-Ready Filing Worksheet PDF
-await test('Zero-Dep Filing PDF generates valid PDF 1.4 structure with 4-number summary & zero-filing proof', () => {
+// 7. Zero-Dep Worksheet PDF
+await test('Zero-Dep Filing PDF generates valid PDF 1.4 structure with 4-number summary & a zero estimate', () => {
   const pdfBytes = generateFilingPdf(reportDec, DEFAULT_CONFIG);
   assert.ok(pdfBytes instanceof Uint8Array && pdfBytes.length > 2000);
   const pdfStr = Buffer.from(pdfBytes).toString('latin1');
@@ -289,18 +289,58 @@ await test('Zero-Dep Filing PDF generates valid PDF 1.4 structure with 4-number 
   assert.ok(pdfStr.includes('xref\n'), 'Missing xref table');
   assert.ok(pdfStr.includes('startxref\n'), 'Missing startxref');
   assert.ok(pdfStr.trimEnd().endsWith('%%EOF'), 'Missing %%EOF trailer');
-  assert.ok(pdfStr.includes('MUNICIPAL FILING SUMMARY'), 'Missing filing summary heading');
+  assert.ok(pdfStr.includes('OCCUPANCY TAX ESTIMATE'), 'Missing filing summary heading');
   assert.ok(pdfStr.includes('$423.43'), 'Missing exact Dec tax due figure $423.43');
+  assert.ok(pdfStr.includes('2027-01  3n  $975.00'), 'Missing January allocation for the 7-night example');
+  assert.ok(!pdfStr.includes('-- SAMPLE'));
+  assert.ok(Buffer.from(generateFilingPdf({...reportDec,isSample:true})).toString('latin1').includes('-- SAMPLE'));
   assert.ok(pdfStr.includes('Calculation & reconciliation aid -- not official tax advice.'), 'Missing legal disclaimer');
 
-  // Verify Mandatory Zero-Filing Proof appears when all active channels are facilitators
+  // Verify zero estimate appears when all active channels are facilitators
   const allFacConfig = {
     ...DEFAULT_CONFIG,
     facilitators: { airbnb: true, vrbo: true, booking: true, direct: false },
   };
   const repZero = reconcileOccupancyTax([dsAirbnb, dsVrbo, dsBooking], allFacConfig, '2026-12');
   const zeroPdfStr = Buffer.from(generateFilingPdf(repZero, allFacConfig)).toString('latin1');
-  assert.ok(zeroPdfStr.includes('MANDATORY ZERO-FILING PROOF'), 'Missing Mandatory Zero-Filing Proof banner in PDF');
+  assert.ok(zeroPdfStr.includes('ZERO ESTIMATE'), 'Missing zero-estimate review banner in PDF');
+});
+
+await test('Reject malformed or over-precise rates instead of using a fallback in receipts', () => {
+  for (const rate of ['', '-1', '1e1', '2%0', '8.12345', '12.3.4', '101', '1,0.2']) {
+    assert.throws(() => reconcileOccupancyTax([], { ...DEFAULT_CONFIG, taxRatePercent:rate }), /rate/);
+    assert.throws(() => parseConfigProfile(JSON.stringify({taxRatePercent:rate})), /rate|profile/);
+  }
+  for (const [input,expected] of [['8,375','8.375'],['.5','.5'],['0','0'],['100','100']]) {
+    assert.equal(parseConfigProfile(JSON.stringify({taxRatePercent:input})).taxRatePercent,expected);
+  }
+  for(const n of [0, -1, 366, 3.2]) assert.throws(() => reconcileOccupancyTax([], { ...DEFAULT_CONFIG, longTermMinNights:n }), /nights/);
+});
+
+await test('Period tax rounds only once across channels, ledger rates and totals follow the summary', () => {
+  const datasets = [
+    normalizeBookingsFromCsv({filename:'vrbo.csv',text:'Reservation ID,Property Name,Guest Name,Check-in,Check-out,Nights,Rental Revenue,Cleaning Fee,Pet Fee,Lodging Tax Collected,Status\nHA-test,Inn,Ada,2026-12-01,2026-12-02,1,0.05,0,0,0,Booked'}),
+    normalizeBookingsFromCsv({filename:'booking.csv',text:'Book number,Property,Guest name,Check-in,Check-out,Room nights,Price,Cleaning fee,Other fees,City tax,Status\n1234,Inn,Ada,2026-12-01,2026-12-02,1,0.05,0,0,0,ok'}),
+  ];
+  const report = reconcileOccupancyTax(datasets,{ ...DEFAULT_CONFIG, taxRatePercent:'10' },'2026-12');
+  assert.equal(report.summary.taxDueCents, 1n);
+  assert.equal(report.platformSummaries.reduce((a,p)=>a+p.taxDueCents,0n), 2n);
+  const check = `
+import io, sys, zipfile, xml.etree.ElementTree as ET
+with zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())) as zf:
+    def check(n, ref, formula, cached):
+        root = ET.fromstring(zf.read(f'xl/worksheets/sheet{n}.xml'))
+        cell = root.find(".//{*}c[@r='%s']" % ref)
+        assert cell.find('{*}f').text == formula, ref
+        assert float(cell.find('{*}v').text) == cached, ref
+    check(1, 'C13', 'ROUND(C12*D5,2)', 0.01)
+    check(1, 'H21', 'C13', 0.01)
+    check(2, 'R4', "'Filing Summary'!C13", 0.01)
+    for r in [2,3]:
+        check(2, f'Q{r}', "'Filing Summary'!$D$5", 0.1)
+        check(2, f'R{r}', f'ROUND(P{r}*Q{r},2)', 0.01)
+`;
+  execFileSync('python3',['-c',check],{input:generateFilingXlsx(report)});
 });
 
 // 8. Real OOXML .xlsx Workbook — Python zipfile.ZipFile.testzip() == None + XML <f>SUM(...) Formula Check!
@@ -426,6 +466,12 @@ await test('Strict Zero-Upload CSP, zero fetch(), zero external CDNs, accessible
     assert.ok(pageHtml.includes(`<meta name="twitter:image" content="${ogImgUrl}">`), `Missing twitter:image tag in ${pageName}`);
   }
 
+  for (const pageName of allHtmlPages) {
+    const page = fs.readFileSync(path.join(SITE_DIR, pageName), 'utf8');
+    assert.doesNotMatch(page, /mandatory zero-filing|official (?:county |pdf )?return|Gumroad license key|in 60 seconds/i);
+    assert.doesNotThrow(() => JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]));
+  }
+
   // Verify new SEO pages have JSON-LD FAQPage + HowTo & direct CTA to index.html?demo=1
   const newSeoPages = [
     'airbnb-occupancy-tax-calculator-by-county.html',
@@ -474,6 +520,7 @@ await test('Strict Zero-Upload CSP, zero fetch(), zero external CDNs, accessible
   const isAllowedUrl = (u) =>
     u.startsWith('http://schemas.openxmlformats.org/') ||
     u.startsWith('http://www.sitemaps.org/schemas/sitemap/0.9') ||
+    u === 'https://www.countyofmonterey.gov/government/departments-i-z/treasurer-tax-collector/transient-occupancy-tax/frequently-asked-questions' ||
     u.startsWith('https://schema.org') ||
     u.startsWith('http://schema.org') ||
     u.startsWith('https://santorocapital.gumroad.com/') ||
